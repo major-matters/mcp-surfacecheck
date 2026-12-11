@@ -330,7 +330,7 @@ def solve(manifest: Manifest) -> SolverReport:
 
 def main(argv: list[str]) -> int:
     if not argv:
-        print("usage: constraint_solver.py <manifest.json> [...]", file=sys.stderr)
+        print("usage: clue_matrix_solver.py <manifest.json> [...]", file=sys.stderr)
         return 2
     exit_code: int = 0
     for path in argv:

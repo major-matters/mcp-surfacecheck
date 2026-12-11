@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 ROOT: Path = Path(__file__).resolve().parents[1]
 SCHEMA_PATH: Path = ROOT / "cases" / "schema" / "case_manifest.schema.json"
 CASE_MANIFESTS: list[Path] = sorted((ROOT / "cases").glob("case_*/manifest.json"))
-CASE_01: Path = ROOT / "cases" / "case_01_embassy_blackout" / "manifest.json"
+CASE_01: Path = ROOT / "cases" / "case_01" / "manifest.json"
 
 
 def load_json(path: Path) -> Any:

@@ -23,10 +23,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from tools.solver.constraint_solver import AXES, TRAIT_FOR_AXIS
+from solver.clue_matrix_solver import AXES, TRAIT_FOR_AXIS
 
 Manifest = dict[str, Any]
-POOLS_PATH: Path = Path(__file__).resolve().parents[2] / "cases" / "generator" / "pools.json"
+POOLS_PATH: Path = Path(__file__).resolve().parents[1] / "cases" / "generator" / "pools.json"
 PRIMARY_AXES: tuple[str, ...] = AXES[:3]
 POOL_FOR_AXIS: dict[str, str] = {
     "ACCESS_VECTOR": "vectors",
@@ -300,7 +300,7 @@ def generate_manifest(seed: str) -> Manifest:
 
 def main(argv: list[str]) -> int:
     if len(argv) != 1:
-        print("usage: python -m tools.solver.seed_generator YYYY-MM-DD", file=sys.stderr)
+        print("usage: python3 -m solver.seed_generator YYYY-MM-DD", file=sys.stderr)
         return 2
     json.dump(generate_manifest(argv[0]), sys.stdout, indent=2)
     sys.stdout.write("\n")
