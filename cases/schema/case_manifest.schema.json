@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deaddropbureau.dev/schema/case_manifest.schema.json",
+  "title": "Dead Drop Bureau Case Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "rooms",
+    "suspects",
+    "electrical_panels",
+    "locks",
+    "echo_props",
+    "desk_records",
+    "clue_matrix",
+    "solution_locks"
+  ],
+  "properties": {
+    "meta": { "$ref": "#/$defs/meta" },
+    "victim": { "$ref": "#/$defs/victim" },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/room" }
+    },
+    "suspects": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/suspect" }
+    },
+    "electrical_panels": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/panel" }
+    },
+    "locks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/lock" }
+    },
+    "echo_props": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/echo_prop" }
+    },
+    "desk_records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/desk_record" }
+    },
+    "clue_matrix": { "$ref": "#/$defs/clue_matrix" },
+    "solution_locks": { "$ref": "#/$defs/solution_locks" }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_:.#+-]+$"
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "axis": {
+      "enum": ["TIME", "ACCESS_VECTOR", "PHYSICAL_TRACE", "MOTIVE"]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "title", "date_str", "sweep_timer_sec", "max_fax_charges"],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "date_str": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "sweep_timer_sec": { "type": "integer", "minimum": 60 },
+        "max_fax_charges": { "type": "integer", "minimum": 0 },
+        "briefing": { "$ref": "#/$defs/text" }
+      }
+    },
+    "victim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full_name", "role", "found_room_id"],
+      "properties": {
+        "full_name": { "$ref": "#/$defs/text" },
+        "role": { "$ref": "#/$defs/text" },
+        "found_room_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["room_id", "display_name"],
+      "properties": {
+        "room_id": { "$ref": "#/$defs/id" },
+        "display_name": { "$ref": "#/$defs/text" }
+      }
+    },
+    "trait": {
+      "description": "value is a machine token compared against clue_matrix.truth; note is narrative prose.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "note"],
+      "properties": {
+        "value": { "$ref": "#/$defs/id" },
+        "note": { "$ref": "#/$defs/text" }
+      }
+    },
+    "suspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "full_name", "role", "paper_alibi", "traits"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "full_name": { "$ref": "#/$defs/text" },
+        "role": { "$ref": "#/$defs/text" },
+        "paper_alibi": { "$ref": "#/$defs/text" },
+        "traits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clearance", "physical_trace", "financial_hook", "time_anchor"],
+          "properties": {
+            "clearance": { "$ref": "#/$defs/trait" },
+            "physical_trace": { "$ref": "#/$defs/trait" },
+            "financial_hook": { "$ref": "#/$defs/trait" },
+            "time_anchor": { "$ref": "#/$defs/trait" }
+          }
+        }
+      }
+    },
+    "switch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label_desk_only", "amps", "powers_targets", "shorted"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label_desk_only": { "$ref": "#/$defs/text" },
+        "amps": { "type": "integer", "minimum": 1 },
+        "powers_targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "shorted": { "type": "boolean" }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["panel_id", "max_amps", "penalty_sec", "switches"],
+      "properties": {
+        "panel_id": { "$ref": "#/$defs/id" },
+        "room_id": { "$ref": "#/$defs/id" },
+        "max_amps": { "type": "integer", "minimum": 1 },
+        "penalty_sec": { "type": "integer", "minimum": 0 },
+        "switches": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/switch" }
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lock_id", "type", "expected_pin", "powered_by_switch"],
+      "properties": {
+        "lock_id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["PIN", "MAG_BREAKER", "DESK_OVERRIDE"] },
+        "expected_pin": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{3,8}$"
+        },
+        "powered_by_switch": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "room_id": { "$ref": "#/$defs/id" },
+        "pin_source_doc_id": { "$ref": "#/$defs/id" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "PIN" } } },
+          "then": { "properties": { "expected_pin": { "type": "string" } } },
+          "else": { "properties": { "expected_pin": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "MAG_BREAKER" } } },
+          "then": { "properties": { "powered_by_switch": { "type": "string" } } },
+          "else": { "properties": { "powered_by_switch": { "type": "null" } } }
+        }
+      ]
+    },
+    "echo_prop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prop_id",
+        "room_id",
+        "display_name",
+        "surface_description",
+        "uv_hidden_text",
+        "rf_signal_freq",
+        "faxable_asset_id",
+        "milestone_tag"
+      ],
+      "properties": {
+        "prop_id": { "$ref": "#/$defs/id" },
+        "room_id": { "$ref": "#/$defs/id" },
+        "display_name": { "$ref": "#/$defs/text" },
+        "surface_description": { "$ref": "#/$defs/text" },
+        "uv_hidden_text": { "type": ["string", "null"], "minLength": 1 },
+        "rf_signal_freq": {
+          "description": "Carrier frequency in MHz, or null if the prop emits nothing.",
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0
+        },
+        "faxable_asset_id": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        },
+        "milestone_tag": {
+          "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }]
+        }
+      }
+    },
+    "desk_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_id",
+        "app_target",
+        "title",
+        "keywords",
+        "timestamp_sort",
+        "body_markdown",
+        "is_forged"
+      ],
+      "properties": {
+        "doc_id": { "$ref": "#/$defs/id" },
+        "app_target": { "enum": ["QUERY", "CAD", "TIMELINE"] },
+        "title": { "$ref": "#/$defs/text" },
+        "keywords": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" },
+          "uniqueItems": true
+        },
+        "timestamp_sort": {
+          "description": "Local wall-clock ISO-8601 timestamp used to order TIMELINE.LOG, or null.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$"
+        },
+        "body_markdown": { "$ref": "#/$defs/text" },
+        "is_forged": { "type": "boolean" }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "axis"],
+      "properties": {
+        "kind": { "enum": ["ESTABLISH", "EXCLUDE", "IMPLICATE"] },
+        "axis": { "$ref": "#/$defs/axis" },
+        "suspect_id": { "$ref": "#/$defs/id" }
+      },
+      "if": { "properties": { "kind": { "const": "ESTABLISH" } } },
+      "then": { "not": { "required": ["suspect_id"] } },
+      "else": { "required": ["suspect_id"] }
+    },
+    "clue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clue_id", "source_type", "source_id", "asserts"],
+      "properties": {
+        "clue_id": { "$ref": "#/$defs/id" },
+        "source_type": { "enum": ["PROP", "RECORD"] },
+        "source_id": { "$ref": "#/$defs/id" },
+        "asserts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/assertion" }
+        },
+        "refuted_by_props": {
+          "description": "Only for clues sourced from forged records: finding ANY of these props voids the record.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "clue_matrix": {
+      "description": "Machine-checkable deduction graph consumed by tools/solver. Never shipped to either client.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["truth", "primary_axes", "critical_props", "clues"],
+      "properties": {
+        "truth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["TIME", "ACCESS_VECTOR", "PHYSICAL_TRACE", "MOTIVE"],
+          "properties": {
+            "TIME": { "$ref": "#/$defs/id" },
+            "ACCESS_VECTOR": { "$ref": "#/$defs/id" },
+            "PHYSICAL_TRACE": { "$ref": "#/$defs/id" },
+            "MOTIVE": { "$ref": "#/$defs/id" }
+          }
+        },
+        "primary_axes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/axis" },
+          "uniqueItems": true
+        },
+        "critical_props": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "clues": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/clue" }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" }
+      }
+    },
+    "option_list": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/option" }
+    },
+    "solution_locks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "culprit_id",
+        "accomplice_id",
+        "time_window_id",
+        "method_vector_id",
+        "motive_id",
+        "options"
+      ],
+      "properties": {
+        "culprit_id": { "$ref": "#/$defs/id" },
+        "accomplice_id": { "$ref": "#/$defs/id" },
+        "time_window_id": { "$ref": "#/$defs/id" },
+        "method_vector_id": { "$ref": "#/$defs/id" },
+        "motive_id": { "$ref": "#/$defs/id" },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["culprit", "accomplice", "time_window", "method_vector", "motive"],
+          "properties": {
+            "culprit": { "$ref": "#/$defs/option_list" },
+            "accomplice": { "$ref": "#/$defs/option_list" },
+            "time_window": { "$ref": "#/$defs/option_list" },
+            "method_vector": { "$ref": "#/$defs/option_list" },
+            "motive": { "$ref": "#/$defs/option_list" }
+          }
+        }
+      }
+    }
+  }
+}

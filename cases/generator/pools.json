@@ -1,0 +1,58 @@
+{
+  "first_names": ["Irena", "Pavel", "Greta", "Anton", "Sylvie", "Dmitri", "Hanna", "Oskar", "Lidia", "Viktor", "Maren", "Josef"],
+  "surnames": ["Kessler", "Dvorak", "Albrecht", "Morozov", "Lindahl", "Baranski", "Okafor", "Renard", "Stoica", "Halvorsen", "Petrenko", "Wexler"],
+  "roles": ["Cipher Clerk", "Cultural Attache", "Night Porter", "Courier", "Archivist", "Radio Operator", "Chauffeur", "Visa Officer"],
+  "rooms": ["Records Annex", "Cipher Room", "Courier Bay", "Reading Room", "Telex Office", "Strongroom", "Map Room", "Boiler Room"],
+  "vectors": [
+    { "id": "service_hatch", "label": "Through the service hatch" },
+    { "id": "roof_skylight", "label": "Down through the skylight" },
+    { "id": "duplicate_key", "label": "With a duplicated key" },
+    { "id": "courier_pouch", "label": "Hidden in the courier pouch" },
+    { "id": "ventilation_duct", "label": "Along the ventilation duct" },
+    { "id": "cellar_door", "label": "Up from the cellar door" }
+  ],
+  "traces": [
+    { "id": "carbon_paper_ink", "label": "Carbon paper ink" },
+    { "id": "pipe_tobacco_ash", "label": "Pipe tobacco ash" },
+    { "id": "solder_flux", "label": "Solder flux" },
+    { "id": "red_sealing_wax", "label": "Red sealing wax" },
+    { "id": "talc_powder", "label": "Talc powder" },
+    { "id": "darkroom_fixer", "label": "Darkroom fixer" }
+  ],
+  "motives": [
+    { "id": "ledger_skimming", "label": "Skimming the ledger" },
+    { "id": "blackmail_letters", "label": "Blackmail letters" },
+    { "id": "defection_deal", "label": "A defection deal" },
+    { "id": "forged_visas", "label": "Forged visas" },
+    { "id": "passed_over_promotion", "label": "A promotion denied" },
+    { "id": "smuggled_icons", "label": "Smuggled icons" }
+  ],
+  "prop_nouns": ["Ashtray", "Desk Blotter", "Filing Drawer", "Coat Rack", "Wastepaper Bin", "Typewriter", "Radiator Grille", "Bookshelf", "Telex Spool", "Key Cabinet", "Window Latch", "Floor Safe"],
+  "axis_labels": {
+    "TIME": "the time window",
+    "ACCESS_VECTOR": "the way in",
+    "PHYSICAL_TRACE": "the trace left behind",
+    "MOTIVE": "the motive"
+  },
+  "text": {
+    "title": "Dead Drop {date}",
+    "paper_alibi": "The duty register vouches for {name}.",
+    "trait_fit": "Consistent with {axis_label}.",
+    "trait_miss": "Does not line up with {axis_label}.",
+    "prop_surface": "A {noun} in the {room}. Something about it is out of place.",
+    "prop_uv": "Under UV: a mark pointing at {axis_label}.",
+    "establish_title": "Bureau Finding - {axis}",
+    "establish_body": "Verified finding. This fixes {axis_label}.",
+    "exclude_title": "Cross-Check - {name}",
+    "exclude_body": "Verified entry. {name} is cleared on {axis_label}.",
+    "forged_alibi_title": "Unsigned Statement - {name}",
+    "forged_alibi_body": "Typed and unsigned. Claims {name} is cleared on {axis_label}.",
+    "forged_frame_title": "Retyped Extract - {name}",
+    "forged_frame_body": "A retyped extract. Places {name} squarely on {axis_label}.",
+    "pin_title": "Circular Reference Sheet",
+    "pin_body": "Current reference suffix: {pin}. Keypads follow the suffix.",
+    "switch_label": "CIRCUIT {index}",
+    "switch_label_shorted": "CIRCUIT {index} - FAULT, DO NOT ENERGISE",
+    "none_label": "None - acted alone"
+  }
+}
