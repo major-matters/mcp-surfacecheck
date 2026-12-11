@@ -1,0 +1,182 @@
+{
+  "_comment": "Drives art_pipeline/generate_ideogram_assets.py. Each asset's `request` object is sent verbatim as the JSON body, so API field names live here, not in code. `exact_text` strings must appear quoted in the prompt; for `diegetic` assets they must also appear in the case manifest.",
+  "api": {
+    "base_url": "https://api.ideogram.ai",
+    "poll_path": "/v2/generations/{generation_id}",
+    "poll_interval_sec": 3,
+    "poll_timeout_sec": 300,
+    "request_timeout_sec": 180
+  },
+  "channels": {
+    "raster": { "endpoint": "/v2/image/generate/ideogram-4-5", "raw_ext": "png" },
+    "svg": { "endpoint": "/v2/svg/generate/ideogram-vector-1", "raw_ext": "svg" }
+  },
+  "case_id": "case_01",
+  "assets": [
+    {
+      "id": "steam_capsule_main",
+      "channel": "raster",
+      "typographic": true,
+      "exact_text": ["DEAD DROP BUREAU"],
+      "request": {
+        "prompt": "Key art for a 1994 Cold War espionage mystery video game. Split composition: on the left a first-person flashlight beam cutting through a dark embassy corridor in chunky low-poly PlayStation 1 style; on the right an amber phosphor CRT terminal glowing on a cluttered archivist's desk. Between them a telephone cord stretches across the divide. Bold condensed stencil title reads \"DEAD DROP BUREAU\". Grainy, high contrast, amber and deep teal palette.",
+        "aspect_ratio": "16x9",
+        "magic_prompt": "off"
+      },
+      "outputs": [
+        { "path": "capsules/capsule_main_1232x706.png", "size": [1232, 706], "mode": "cover" },
+        { "path": "capsules/capsule_header_920x430.png", "size": [920, 430], "mode": "cover" },
+        { "path": "capsules/capsule_small_462x174.png", "size": [462, 174], "mode": "cover" }
+      ]
+    },
+    {
+      "id": "steam_capsule_vertical",
+      "channel": "raster",
+      "typographic": true,
+      "exact_text": ["DEAD DROP BUREAU"],
+      "request": {
+        "prompt": "Vertical poster for a 1994 Cold War espionage mystery video game. A manila dossier stamped and paper-clipped, lying under a desk lamp, a rotary telephone handset off the hook beside it, an amber CRT glow from above. Bold condensed stencil title at the top reads \"DEAD DROP BUREAU\". Grainy halftone print texture, amber and deep teal palette.",
+        "aspect_ratio": "2x3",
+        "magic_prompt": "off"
+      },
+      "outputs": [
+        { "path": "capsules/capsule_vertical_748x896.png", "size": [748, 896], "mode": "cover" },
+        { "path": "capsules/library_capsule_600x900.png", "size": [600, 900], "mode": "cover" }
+      ]
+    },
+    {
+      "id": "steam_library_hero",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Wide atmospheric background with no text: a dark 1990s embassy corridor in low-poly PlayStation 1 style, a single flashlight cone lighting dust, a breaker panel on the wall, wine-red carpet, doors receding into darkness. Grainy, dithered, amber and deep teal palette.",
+        "aspect_ratio": "3x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "capsules/library_hero_3840x1240.png", "size": [3840, 1240], "mode": "cover" }]
+    },
+    {
+      "id": "mugshot_elena_rostova",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Black and white 1994 personnel file photograph of a fictional woman in her forties, a trade attache, dark hair pinned back, tailored blazer, composed unreadable expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
+        "aspect_ratio": "4x5",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "dossiers/elena_rostova.png", "size": [256, 320], "mode": "halftone" }]
+    },
+    {
+      "id": "mugshot_marcus_vance",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Black and white 1994 personnel file photograph of a fictional heavyset man in his fifties, a head of security, cropped grey hair, loosened tie, tired eyes, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
+        "aspect_ratio": "4x5",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "dossiers/marcus_vance.png", "size": [256, 320], "mode": "halftone" }]
+    },
+    {
+      "id": "mugshot_tomas_lindqvist",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Black and white 1994 personnel file photograph of a fictional thin man in his sixties, a physician, wire-rimmed glasses, white collar and cardigan, mild anxious expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
+        "aspect_ratio": "4x5",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "dossiers/tomas_lindqvist.png", "size": [256, 320], "mode": "halftone" }]
+    },
+    {
+      "id": "mugshot_klara_novak",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Black and white 1994 personnel file photograph of a fictional young woman in her twenties, a night guard, uniform cap and jacket, short fair hair, guarded expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
+        "aspect_ratio": "4x5",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "dossiers/klara_novak.png", "size": [256, 320], "mode": "halftone" }]
+    },
+    {
+      "id": "prop_panel_e31_placard",
+      "channel": "raster",
+      "typographic": true,
+      "diegetic": true,
+      "exact_text": ["PANEL E-31"],
+      "request": {
+        "prompt": "Flat front-on photograph of a scratched engraved steel electrical placard screwed to a grey breaker cabinet, four corner screws, stamped block letters reading \"PANEL E-31\", worn industrial paint, even lighting, no other text.",
+        "aspect_ratio": "2x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "props/panel_e31_placard.png", "size": [512, 256], "mode": "psx" }]
+    },
+    {
+      "id": "prop_pass_stub_vis09",
+      "channel": "raster",
+      "typographic": true,
+      "diegetic": true,
+      "exact_text": ["PASS VIS-09 // 22:04 EXIT SIDE"],
+      "request": {
+        "prompt": "Flat scan of a torn cardboard turnstile ticket stub on a dark desk, perforated edge, faded machine-stamped dot matrix ink reading \"PASS VIS-09 // 22:04 EXIT SIDE\", creased and thumb-worn, no other text.",
+        "aspect_ratio": "2x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "props/pass_stub_vis09.png", "size": [512, 256], "mode": "psx" }]
+    },
+    {
+      "id": "fax_vistula_fiche",
+      "channel": "raster",
+      "typographic": true,
+      "diegetic": true,
+      "exact_text": ["VISTULA HOLDINGS LTD"],
+      "request": {
+        "prompt": "High contrast black and white photocopy of shredded microfiche strips laid edge to edge on a scanner bed, slightly misaligned, a surviving typed letterhead reading \"VISTULA HOLDINGS LTD\" above blurred illegible rows of certificate numbers, heavy toner grain.",
+        "aspect_ratio": "1x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "faxes/FAX_VISTULA_FICHE.png", "size": [256, 256], "mode": "fax_1bit" }]
+    },
+    {
+      "id": "texture_embassy_wall",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Seamless tileable flat texture of faded olive-green embossed embassy wallpaper with a small repeating damask pattern, slight water staining, evenly lit, straight-on, no perspective, no objects, no text.",
+        "aspect_ratio": "1x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "textures/embassy_wall.png", "size": [256, 256], "mode": "seamless_psx" }]
+    },
+    {
+      "id": "texture_embassy_carpet",
+      "channel": "raster",
+      "typographic": false,
+      "exact_text": [],
+      "request": {
+        "prompt": "Seamless tileable flat texture of worn wine-red institutional carpet with a faint geometric border motif, flattened pile, evenly lit, straight-on top view, no perspective, no objects, no text.",
+        "aspect_ratio": "1x1",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "textures/embassy_carpet.png", "size": [256, 256], "mode": "seamless_psx" }]
+    },
+    {
+      "id": "ui_bureau_seal",
+      "channel": "svg",
+      "typographic": true,
+      "exact_text": ["BUREAU-OS"],
+      "request": {
+        "prompt": "Single-colour flat vector emblem for a fictional 1990s intelligence archive: a circular seal with a key crossed over a telephone handset inside a ring of small stars, ring lettering reading \"BUREAU-OS\", thick uniform strokes, no gradients, black on transparent.",
+        "magic_prompt": "off"
+      },
+      "outputs": [{ "path": "ui/bureau_seal.svg", "mode": "copy" }]
+    }
+  ]
+}
