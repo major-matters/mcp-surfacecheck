@@ -92,10 +92,14 @@ There is no real-time transform replication: Desk only receives discrete telemet
   - Keep `magic_prompt: "off"` on typographic props so exact clue strings (`"PANEL E-31"`,
     `"PASS VIS-09 // 14 NOV 94 // 22:04 EXIT SIDE"`, `"VISTULA HOLDINGS LTD"`) stay intact.
     `exact_text` is checked against the prompt, and for `diegetic` assets against the case manifest.
-- **Unverified against Ideogram's docs** (unreachable when written): request field names
-  (`size`, `seed`, `negative_prompt`, `magic_prompt`, `quality`), response shape, the `dry_run`
-  response and the poll path. Request bodies live in `asset_manifest.json`, so fixes after the
-  first `--dry-run` need no code changes.
+- **Checked against developer.ideogram.ai/v2 on 2026-12-12:** JSON bodies are accepted; raster
+  fields are `prompt`, `seed`, `size`, `magic_prompt` (`auto`/`on`/`off`), `quality`, `async`;
+  there is no `negative_prompt`. `size` must be a model preset (see the note in
+  `asset_manifest.json`). SVG generation is always asynchronous. Quotes return `usd_micros` and
+  `credit_millis`. Raster requests are sent with `async: true` so the `generation_id` is in the
+  ledger before any waiting; a job is re-POSTed only when its polled `status` is `failed`.
+- **In a cloud session** the key is injected by the network proxy, so run with
+  `IDEOGRAM_API_KEY=proxy-injected`.
 
 ## 5. Ordered Build Queue
 

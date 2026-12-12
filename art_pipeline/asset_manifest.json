@@ -1,5 +1,5 @@
 {
-  "_comment": "Drives art_pipeline/generate_ideogram_assets.py. Each asset's `request` object is sent verbatim as the JSON body, so API field names live here, not in code. `exact_text` strings must appear quoted in the prompt; for `diegetic` assets they must also appear in the case manifest.",
+  "_comment": "Drives art_pipeline/generate_ideogram_assets.py. Each asset's `request` object is sent verbatim as the JSON body, so API field names live here, not in code. `exact_text` strings must appear quoted in the prompt; for `diegetic` assets they must also appear in the case manifest. Field names follow developer.ideogram.ai/v2 (checked 2026-12-12): raster takes prompt, seed, size, magic_prompt, quality, async; SVG takes prompt, seed, quality, aspect_ratio and is always asynchronous. There is no negative_prompt field; style_bible.global_negative_prompt is kept as art direction only. Exact sizes must be model presets; dry runs on 2026-12-12 accepted 1024x1024, 832x1248, 1248x832, 1280x720, 1152x864, 1440x720, 720x1440, 2880x1440, 2496x1664 and 1664x2496, and rejected 1920x896 and 896x1344.",
   "project": "Dead Drop Bureau",
   "style_bible": {
     "era": "1994 post-Cold War Berlin intelligence archive",
@@ -46,14 +46,38 @@
       "request": {
         "prompt": "1994 Cold War espionage thriller key art split composition. Left side: moody low-poly retro first-person view of a shadowed East Berlin embassy hallway illuminated by a warm tactical flashlight beam revealing dusty filing cabinets. Right side: glowing amber phosphor CRT computer monitor displaying floorplan schematics and red stamp reading \"CLASSIFIED\". Bold distressed stencil typewriter title text in center reading \"DEAD DROP BUREAU\". Film grain, tactile 1990s analog photography aesthetic, high contrast.",
         "seed": 199401,
-        "size": "1920x896",
+        "size": "2880x1440",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
           "path": "marketing/steam_header_capsule.png",
           "mode": "raw"
+        },
+        {
+          "path": "marketing/steam_header_920x430.png",
+          "size": [
+            920,
+            430
+          ],
+          "mode": "cover"
+        },
+        {
+          "path": "marketing/steam_main_capsule_1232x706.png",
+          "size": [
+            1232,
+            706
+          ],
+          "mode": "cover"
+        },
+        {
+          "path": "marketing/steam_small_capsule_462x174.png",
+          "size": [
+            462,
+            174
+          ],
+          "mode": "cover"
         }
       ]
     },
@@ -70,14 +94,30 @@
       "request": {
         "prompt": "Vertical poster key art for a 1994 espionage detective video game. Top bold distressed stencil title reading \"DEAD DROP BUREAU\" and subtitle \"TWO AGENTS. ZERO SHARED SCREENS.\". Center shows an analog dual-reel Dictaphone wired into a rotary telephone beside an amber phosphor CRT terminal and a manila dossier stamped \"EYES ONLY\". Moody tungsten desk lamp lighting, Kodachrome 90s thriller aesthetic.",
         "seed": 199402,
-        "size": "896x1344",
+        "size": "1664x2496",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
           "path": "marketing/steam_vertical_capsule.png",
           "mode": "raw"
+        },
+        {
+          "path": "marketing/steam_vertical_capsule_748x896.png",
+          "size": [
+            748,
+            896
+          ],
+          "mode": "cover"
+        },
+        {
+          "path": "marketing/steam_library_capsule_600x900.png",
+          "size": [
+            600,
+            900
+          ],
+          "mode": "cover"
         }
       ]
     },
@@ -94,7 +134,7 @@
         "seed": 199411,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -120,7 +160,7 @@
         "seed": 199412,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -146,7 +186,7 @@
         "seed": 199413,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -172,7 +212,7 @@
         "seed": 199414,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -200,7 +240,7 @@
         "seed": 199421,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -230,7 +270,7 @@
         "seed": 199422,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -257,7 +297,7 @@
         "seed": 199423,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -284,7 +324,7 @@
         "seed": 199424,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -308,7 +348,7 @@
         "seed": 199431,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {
@@ -332,7 +372,7 @@
         "seed": 199432,
         "size": "1024x1024",
         "magic_prompt": "off",
-        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+        "async": true
       },
       "outputs": [
         {

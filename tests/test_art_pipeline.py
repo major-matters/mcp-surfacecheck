@@ -107,8 +107,12 @@ def test_clue_text_must_exist_in_case_manifest(manifest: Json) -> None:
 
 
 def test_dry_run_only_sends_dry_run_requests_and_writes_nothing(manifest: Json, tmp_path: Path) -> None:
-    fake = FakeIdeogram({"estimated_credits": 2})
-    assert make(manifest, fake, tmp_path).dry_run(manifest["assets"]) is True
+    quote: Json = {"object": "price_quote", "billing_identifier": "x", "quantity": 1, "usd_micros": 60000, "credit_millis": 6000, "qualifier": "exact"}
+    lines: list[str] = []
+    fake = FakeIdeogram(quote)
+    pipeline: Pipeline = Pipeline(manifest, "test-key", fake, tmp_path / "raw", tmp_path / "out", sleep=lambda _: None, log=lines.append)
+    assert pipeline.dry_run(manifest["assets"]) is True
+    assert lines[-1] == "dry run: 13/13 requests quoted, total $0.78 (78 credits)"
     assert len(fake.calls) == 13
     assert all(method == "POST" and url.endswith("?dry_run=true") for method, url, _, _ in fake.calls)
     assert all(headers["Api-Key"] == "test-key" for _, _, _, headers in fake.calls)
@@ -116,7 +120,7 @@ def test_dry_run_only_sends_dry_run_requests_and_writes_nothing(manifest: Json, 
 
 
 def test_sync_generation_downloads_and_post_processes(manifest: Json, tmp_path: Path) -> None:
-    fake = FakeIdeogram({"data": [{"url": "https://cdn.example/a.png"}]})
+    fake = FakeIdeogram({"generation_id": "g1", "data": [{"url": "https://cdn.example/a.png", "is_image_safe": True}]})
     target: Json = asset(manifest, "prop_fax_microfiche_vistula")
     pipeline: Pipeline = make(manifest, fake, tmp_path)
     assert pipeline.run([target]) is True
@@ -132,8 +136,11 @@ def test_sync_generation_downloads_and_post_processes(manifest: Json, tmp_path: 
 
 def test_async_generation_is_polled_not_reposted(manifest: Json, tmp_path: Path) -> None:
     fake = FakeIdeogram(
-        {"generation_id": "gen_123", "status": "pending"},
-        poll_responses=[{"status": "pending"}, {"status": "completed", "result_url": "https://cdn.example/seal.svg"}],
+        {"generation_id": "gen_123"},
+        poll_responses=[
+            {"generation_id": "gen_123", "status": "pending"},
+            {"generation_id": "gen_123", "status": "completed", "data": [{"object_type": "svg.generation", "url": "https://cdn.example/seal.svg"}]},
+        ],
     )
     assert make(manifest, fake, tmp_path).run([asset(manifest, "ui_bureau_crest_svg")]) is True
     assert fake.posts() == ["https://api.ideogram.ai/v2/svg/generate/ideogram-vector-1"]
@@ -166,7 +173,7 @@ def test_validation_rejection_may_be_reposted_after_a_fix(manifest: Json, tmp_pa
     target: Json = asset(manifest, "mugshot_klara_novak")
     rejecting = FakeIdeogram({"error": "bad aspect_ratio"}, post_status=400)
     assert make(manifest, rejecting, tmp_path).run([target]) is False
-    accepting = FakeIdeogram({"data": [{"url": "https://cdn.example/k.png"}]})
+    accepting = FakeIdeogram({"generation_id": "g2", "data": [{"url": "https://cdn.example/k.png"}]})
     assert make(manifest, accepting, tmp_path).run([target]) is True
     assert len(accepting.posts()) == 1
 
@@ -203,3 +210,27 @@ def test_seamless_tile_edges_match() -> None:
 
 def test_manifest_fixture_is_not_mutated_between_tests(manifest: Json) -> None:
     assert copy.deepcopy(manifest) == load_manifest()
+
+
+def test_failed_generation_may_be_reposted_but_a_pending_one_is_only_polled(manifest: Json, tmp_path: Path) -> None:
+    target: Json = asset(manifest, "mugshot_marcus_vance")
+    failing = FakeIdeogram({"generation_id": "g1"}, poll_responses=[{"status": "failed", "failure_reason": "content_policy_violation"}])
+    assert make(manifest, failing, tmp_path).run([target]) is False
+    retry = FakeIdeogram({"generation_id": "g2"}, poll_responses=[{"status": "completed", "data": [{"url": "https://cdn.example/m.png"}]}])
+    assert make(manifest, retry, tmp_path).run([target]) is True
+    assert len(retry.posts()) == 1
+
+    other: Json = asset(manifest, "mugshot_elena_rostova")
+    pending = FakeIdeogram({"generation_id": "g3"}, poll_responses=[{"status": "pending"}] * 3)
+    manifest["api"]["poll_timeout_sec"] = 0
+    assert make(manifest, pending, tmp_path).run([other]) is False
+    resumed = FakeIdeogram({"generation_id": "never"}, poll_responses=[{"status": "completed", "data": [{"url": "https://cdn.example/e.png"}]}])
+    manifest["api"]["poll_timeout_sec"] = 300
+    assert make(manifest, resumed, tmp_path).run([other]) is True
+    assert resumed.posts() == [] and "/v2/generations/g3" in resumed.calls[0][1]
+
+
+def test_unsafe_result_is_reported_not_downloaded(manifest: Json, tmp_path: Path) -> None:
+    fake = FakeIdeogram({"generation_id": "g1"}, poll_responses=[{"status": "completed", "data": [{"url": "", "is_image_safe": False}]}])
+    assert make(manifest, fake, tmp_path).run([asset(manifest, "mugshot_klara_novak")]) is False
+    assert list((tmp_path / "raw").glob("*.png")) == []

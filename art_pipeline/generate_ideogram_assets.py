@@ -66,6 +66,10 @@ class PipelineError(Exception):
     pass
 
 
+class GenerationFailed(PipelineError):
+    """The service reported the job as failed or unusable, so a fresh POST is safe."""
+
+
 # --------------------------------------------------------------------------- manifest
 
 
@@ -223,29 +227,23 @@ def _walk(node: Any) -> Iterator[tuple[str, Any]]:
 
 
 def find_result_url(response: Any) -> str | None:
-    for key, value in _walk(response):
-        if isinstance(value, str) and value.startswith("https://") and key.lower().endswith("url"):
-            return value
+    """First usable link in ``data[].url`` (image.generation / svg.generation objects)."""
+    if not isinstance(response, dict):
+        return None
+    for item in response.get("data") or []:
+        if isinstance(item, dict) and isinstance(item.get("url"), str) and item["url"].startswith("https://"):
+            return str(item["url"])
     return None
+
+
+def has_unsafe_result(response: Any) -> bool:
+    data: Any = response.get("data") if isinstance(response, dict) else None
+    return bool(data) and all(isinstance(i, dict) and i.get("is_image_safe") is False for i in data)
 
 
 def find_generation_id(response: Any) -> str | None:
-    for key, value in _walk(response):
-        if key in ("generation_id", "id") and isinstance(value, str) and value:
-            return value
-    return None
-
-
-def find_credit_quote(response: Any) -> float | None:
-    total: float = 0.0
-    found: bool = False
-    for key, value in _walk(response):
-        if isinstance(value, (int, float)) and not isinstance(value, bool) and any(
-            word in key.lower() for word in ("credit", "cost", "price")
-        ):
-            total += float(value)
-            found = True
-    return total if found else None
+    value: Any = response.get("generation_id") if isinstance(response, dict) else None
+    return value if isinstance(value, str) and value else None
 
 
 def _decode(body: bytes) -> Any:
@@ -309,7 +307,8 @@ class Pipeline:
     def dry_run(self, assets: list[Json]) -> bool:
         """Ask the server to validate and quote every request.  Writes nothing, bills nothing."""
         ok: bool = True
-        total: float = 0.0
+        total: int = 0
+        credits: int = 0
         quoted: int = 0
         for asset in assets:
             status, body = self.transport(
@@ -317,16 +316,21 @@ class Pipeline:
                 float(self.api["request_timeout_sec"]),
             )
             response: Any = _decode(body)
-            quote: float | None = find_credit_quote(response)
-            if 200 <= status < 300:
-                if quote is not None:
-                    total += quote
-                    quoted += 1
-                self.log(f"[quote] {asset['id']}: {quote if quote is not None else json.dumps(response)[:300]}")
+            if 200 <= status < 300 and isinstance(response, dict) and response.get("object") == "price_quote":
+                total += int(response.get("usd_micros", 0))
+                credits += int(response.get("credit_millis", 0))
+                quoted += 1
+                self.log(
+                    f"[quote] {asset['id']}: ${int(response.get('usd_micros', 0)) / 1e6:.3f} "
+                    f"({int(response.get('credit_millis', 0)) / 1000:g} credits, {response.get('qualifier')}, "
+                    f"{response.get('billing_identifier')})"
+                )
             else:
                 ok = False
                 self.log(f"[invalid] {asset['id']}: HTTP {status} {json.dumps(response)[:400]}")
-        self.log(f"dry run: {len(assets)} requests, {quoted} quoted, total credits {total:g}")
+        self.log(
+            f"dry run: {quoted}/{len(assets)} requests quoted, total ${total / 1e6:.2f} ({credits / 1000:g} credits)"
+        )
         return ok
 
     def _poll(self, generation_id: str) -> str:
@@ -338,15 +342,29 @@ class Pipeline:
             except TimeoutError:
                 status, body = 0, b"{}"  # GET is free and safe to repeat
             response: Any = _decode(body)
-            result: str | None = find_result_url(response) if 200 <= status < 300 else None
-            if result is not None:
-                return result
-            state: str = str(response.get("status", "")).lower() if isinstance(response, dict) else ""
-            if state in ("failed", "error", "cancelled", "canceled") or 400 <= status < 500:
-                raise PipelineError(f"generation {generation_id} failed: HTTP {status} {json.dumps(response)[:300]}")
+            state: str = str(response.get("status", "")) if isinstance(response, dict) else ""
+            if 200 <= status < 300 and state == "completed":
+                result: str | None = find_result_url(response)
+                if result is not None:
+                    return result
+                reason: str = "flagged unsafe" if has_unsafe_result(response) else "returned no file"
+                raise GenerationFailed(f"generation {generation_id} completed but {reason}")
+            if state == "failed":
+                raise GenerationFailed(
+                    f"generation {generation_id} failed: {response.get('failure_reason', 'no reason given')}"
+                )
+            if 400 <= status < 500 and status != 429:
+                raise PipelineError(f"poll of {generation_id} failed: HTTP {status} {json.dumps(response)[:300]}")
             if time.monotonic() >= deadline:
                 raise PipelineError(f"generation {generation_id} still pending after poll timeout; rerun to resume polling")
             self.sleep(float(self.api["poll_interval_sec"]))
+
+    def _resolve(self, asset_id: str, generation_id: str) -> str:
+        try:
+            return self._poll(generation_id)
+        except GenerationFailed:
+            self.ledger.set(asset_id, state="failed")
+            raise
 
     def _download(self, url: str, target: Path) -> None:
         status, body = self.transport("GET", url, None, {}, 120.0)
@@ -365,12 +383,11 @@ class Pipeline:
             return raw
         entry: Json | None = self.ledger.get(asset_id)
         result_url: str | None = None
-        if entry is not None:
+        if entry is not None and entry["state"] not in ("rejected", "failed"):
             if entry.get("generation_id"):
-                result_url = entry.get("result_url") or self._poll(entry["generation_id"])
-            elif entry.get("result_url"):
-                result_url = entry["result_url"]
-            elif entry["state"] != "rejected":
+                # Each poll returns fresh 24-hour links, so never reuse a stored one.
+                result_url = self._resolve(asset_id, entry["generation_id"])
+            else:
                 raise PipelineError(
                     f"{asset_id}: an earlier POST has an unknown outcome ({entry['state']}). Re-POSTing may "
                     f"bill twice. Check your Ideogram account, then rerun with --force-repost {asset_id}."
@@ -393,13 +410,12 @@ class Pipeline:
                 self.ledger.set(asset_id, state="server_error_unknown", http_status=status)
                 raise PipelineError(f"{asset_id}: HTTP {status}; outcome unknown, not retrying")
             generation_id: str | None = find_generation_id(response)
+            self.ledger.set(asset_id, state="accepted", generation_id=generation_id)
             result_url = find_result_url(response)
-            self.ledger.set(asset_id, state="accepted", generation_id=generation_id, result_url=result_url)
             if result_url is None:
                 if generation_id is None:
                     raise PipelineError(f"{asset_id}: response has neither a result URL nor a generation id")
-                result_url = self._poll(generation_id)
-                self.ledger.set(asset_id, result_url=result_url)
+                result_url = self._resolve(asset_id, generation_id)
         self._download(result_url, raw)
         self.ledger.set(asset_id, state="downloaded")
         return raw
