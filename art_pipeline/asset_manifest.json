@@ -1,5 +1,18 @@
 {
   "_comment": "Drives art_pipeline/generate_ideogram_assets.py. Each asset's `request` object is sent verbatim as the JSON body, so API field names live here, not in code. `exact_text` strings must appear quoted in the prompt; for `diegetic` assets they must also appear in the case manifest.",
+  "project": "Dead Drop Bureau",
+  "style_bible": {
+    "era": "1994 post-Cold War Berlin intelligence archive",
+    "palette": [
+      "#0D110E",
+      "#FFB000",
+      "#33FF66",
+      "#8B261D",
+      "#C8BFA8",
+      "#2B3A42"
+    ],
+    "global_negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+  },
   "api": {
     "base_url": "https://api.ideogram.ai",
     "poll_path": "/v2/generations/{generation_id}",
@@ -8,175 +21,349 @@
     "request_timeout_sec": 180
   },
   "channels": {
-    "raster": { "endpoint": "/v2/image/generate/ideogram-4-5", "raw_ext": "png" },
-    "svg": { "endpoint": "/v2/svg/generate/ideogram-vector-1", "raw_ext": "svg" }
+    "raster": {
+      "endpoint": "/v2/image/generate/ideogram-4-5",
+      "raw_ext": "png",
+      "supports_magic_prompt": true
+    },
+    "svg": {
+      "endpoint": "/v2/svg/generate/ideogram-vector-1",
+      "raw_ext": "svg",
+      "supports_magic_prompt": false
+    }
   },
   "case_id": "case_01",
   "assets": [
     {
-      "id": "steam_capsule_main",
+      "id": "steam_header_capsule",
+      "category": "marketing",
       "channel": "raster",
       "typographic": true,
-      "exact_text": ["DEAD DROP BUREAU"],
+      "exact_text": [
+        "CLASSIFIED",
+        "DEAD DROP BUREAU"
+      ],
       "request": {
-        "prompt": "Key art for a 1994 Cold War espionage mystery video game. Split composition: on the left a first-person flashlight beam cutting through a dark embassy corridor in chunky low-poly PlayStation 1 style; on the right an amber phosphor CRT terminal glowing on a cluttered archivist's desk. Between them a telephone cord stretches across the divide. Bold condensed stencil title reads \"DEAD DROP BUREAU\". Grainy, high contrast, amber and deep teal palette.",
-        "aspect_ratio": "16x9",
-        "magic_prompt": "off"
+        "prompt": "1994 Cold War espionage thriller key art split composition. Left side: moody low-poly retro first-person view of a shadowed East Berlin embassy hallway illuminated by a warm tactical flashlight beam revealing dusty filing cabinets. Right side: glowing amber phosphor CRT computer monitor displaying floorplan schematics and red stamp reading \"CLASSIFIED\". Bold distressed stencil typewriter title text in center reading \"DEAD DROP BUREAU\". Film grain, tactile 1990s analog photography aesthetic, high contrast.",
+        "seed": 199401,
+        "size": "1920x896",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
       "outputs": [
-        { "path": "capsules/capsule_main_1232x706.png", "size": [1232, 706], "mode": "cover" },
-        { "path": "capsules/capsule_header_920x430.png", "size": [920, 430], "mode": "cover" },
-        { "path": "capsules/capsule_small_462x174.png", "size": [462, 174], "mode": "cover" }
+        {
+          "path": "marketing/steam_header_capsule.png",
+          "mode": "raw"
+        }
       ]
     },
     {
-      "id": "steam_capsule_vertical",
+      "id": "steam_vertical_capsule",
+      "category": "marketing",
       "channel": "raster",
       "typographic": true,
-      "exact_text": ["DEAD DROP BUREAU"],
+      "exact_text": [
+        "DEAD DROP BUREAU",
+        "TWO AGENTS. ZERO SHARED SCREENS.",
+        "EYES ONLY"
+      ],
       "request": {
-        "prompt": "Vertical poster for a 1994 Cold War espionage mystery video game. A manila dossier stamped and paper-clipped, lying under a desk lamp, a rotary telephone handset off the hook beside it, an amber CRT glow from above. Bold condensed stencil title at the top reads \"DEAD DROP BUREAU\". Grainy halftone print texture, amber and deep teal palette.",
-        "aspect_ratio": "2x3",
-        "magic_prompt": "off"
+        "prompt": "Vertical poster key art for a 1994 espionage detective video game. Top bold distressed stencil title reading \"DEAD DROP BUREAU\" and subtitle \"TWO AGENTS. ZERO SHARED SCREENS.\". Center shows an analog dual-reel Dictaphone wired into a rotary telephone beside an amber phosphor CRT terminal and a manila dossier stamped \"EYES ONLY\". Moody tungsten desk lamp lighting, Kodachrome 90s thriller aesthetic.",
+        "seed": 199402,
+        "size": "896x1344",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
       "outputs": [
-        { "path": "capsules/capsule_vertical_748x896.png", "size": [748, 896], "mode": "cover" },
-        { "path": "capsules/library_capsule_600x900.png", "size": [600, 900], "mode": "cover" }
+        {
+          "path": "marketing/steam_vertical_capsule.png",
+          "mode": "raw"
+        }
       ]
-    },
-    {
-      "id": "steam_library_hero",
-      "channel": "raster",
-      "typographic": false,
-      "exact_text": [],
-      "request": {
-        "prompt": "Wide atmospheric background with no text: a dark 1990s embassy corridor in low-poly PlayStation 1 style, a single flashlight cone lighting dust, a breaker panel on the wall, wine-red carpet, doors receding into darkness. Grainy, dithered, amber and deep teal palette.",
-        "aspect_ratio": "3x1",
-        "magic_prompt": "off"
-      },
-      "outputs": [{ "path": "capsules/library_hero_3840x1240.png", "size": [3840, 1240], "mode": "cover" }]
     },
     {
       "id": "mugshot_elena_rostova",
+      "category": "dossier_portrait",
       "channel": "raster",
-      "typographic": false,
-      "exact_text": [],
+      "typographic": true,
+      "exact_text": [
+        "ROSTOVA, E. - BADGE 102"
+      ],
       "request": {
-        "prompt": "Black and white 1994 personnel file photograph of a fictional woman in her forties, a trade attache, dark hair pinned back, tailored blazer, composed unreadable expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
-        "aspect_ratio": "4x5",
-        "magic_prompt": "off"
+        "prompt": "1994 government consulate ID badge photograph of Elena Rostova, sharp-featured Eastern European woman in her late 30s, cream silk blouse and dark blazer, composed cold expression, harsh direct flash against plain institutional grey backdrop, bottom placard text reading \"ROSTOVA, E. - BADGE 102\", authentic 35mm faded color passport photo grain.",
+        "seed": 199411,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "dossiers/elena_rostova.png", "size": [256, 320], "mode": "halftone" }]
+      "outputs": [
+        {
+          "path": "dossiers/elena_rostova.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "halftone"
+        }
+      ]
     },
     {
       "id": "mugshot_marcus_vance",
+      "category": "dossier_portrait",
       "channel": "raster",
-      "typographic": false,
-      "exact_text": [],
+      "typographic": true,
+      "exact_text": [
+        "VANCE, M. - BADGE 104"
+      ],
       "request": {
-        "prompt": "Black and white 1994 personnel file photograph of a fictional heavyset man in his fifties, a head of security, cropped grey hair, loosened tie, tired eyes, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
-        "aspect_ratio": "4x5",
-        "magic_prompt": "off"
+        "prompt": "1994 government consulate ID badge photograph of Marcus Vance, tired American communications technician in his early 40s, wire-frame glasses, corduroy jacket and patterned tie, harsh direct camera flash against plain grey wall, bottom placard text reading \"VANCE, M. - BADGE 104\", authentic 35mm passport photo grain.",
+        "seed": 199412,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "dossiers/marcus_vance.png", "size": [256, 320], "mode": "halftone" }]
+      "outputs": [
+        {
+          "path": "dossiers/marcus_vance.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "halftone"
+        }
+      ]
     },
     {
       "id": "mugshot_tomas_lindqvist",
+      "category": "dossier_portrait",
       "channel": "raster",
-      "typographic": false,
-      "exact_text": [],
+      "typographic": true,
+      "exact_text": [
+        "LINDQVIST, T. - VIS-09"
+      ],
       "request": {
-        "prompt": "Black and white 1994 personnel file photograph of a fictional thin man in his sixties, a physician, wire-rimmed glasses, white collar and cardigan, mild anxious expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
-        "aspect_ratio": "4x5",
-        "magic_prompt": "off"
+        "prompt": "1994 diplomatic visitor pass photograph of Dr. Tomas Lindqvist, stern Scandinavian auditor in his 50s, neatly trimmed silver beard, tweed overcoat, harsh direct flash against plain off-white backdrop, bottom placard text reading \"LINDQVIST, T. - VIS-09\", authentic 1990s instant Polaroid ID texture.",
+        "seed": 199413,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "dossiers/tomas_lindqvist.png", "size": [256, 320], "mode": "halftone" }]
+      "outputs": [
+        {
+          "path": "dossiers/tomas_lindqvist.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "halftone"
+        }
+      ]
     },
     {
       "id": "mugshot_klara_novak",
+      "category": "dossier_portrait",
       "channel": "raster",
-      "typographic": false,
-      "exact_text": [],
+      "typographic": true,
+      "exact_text": [
+        "NOVAK, K. - SEC 101"
+      ],
       "request": {
-        "prompt": "Black and white 1994 personnel file photograph of a fictional young woman in her twenties, a night guard, uniform cap and jacket, short fair hair, guarded expression, facing camera against a plain pale wall, harsh flash, coarse newspaper halftone dots, no text.",
-        "aspect_ratio": "4x5",
-        "magic_prompt": "off"
+        "prompt": "1994 security personnel ID badge photograph of Klara Novak, pragmatic Central European night security chief in her mid 40s, dark uniform shirt with brass clip tie, bored expression, direct flash against institutional grey wall, bottom placard text reading \"NOVAK, K. - SEC 101\", authentic 35mm ID photo grain.",
+        "seed": 199414,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "dossiers/klara_novak.png", "size": [256, 320], "mode": "halftone" }]
+      "outputs": [
+        {
+          "path": "dossiers/klara_novak.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "halftone"
+        }
+      ]
     },
     {
       "id": "prop_panel_e31_placard",
+      "category": "3d_prop_decal",
       "channel": "raster",
       "typographic": true,
       "diegetic": true,
-      "exact_text": ["PANEL E-31"],
+      "exact_text": [
+        "PANEL E-31",
+        "MAX LOAD 30A - OVERLOAD TRIPS SILENT ALARM"
+      ],
       "request": {
-        "prompt": "Flat front-on photograph of a scratched engraved steel electrical placard screwed to a grey breaker cabinet, four corner screws, stamped block letters reading \"PANEL E-31\", worn industrial paint, even lighting, no other text.",
-        "aspect_ratio": "2x1",
-        "magic_prompt": "off"
+        "prompt": "Flat orthographic texture of a weathered 1990s industrial yellow-and-black riveted metal electrical warning placard. Crisp engraved industrial sans-serif text reading \"PANEL E-31\" at top, \"MAX LOAD 30A - OVERLOAD TRIPS SILENT ALARM\", and four switch labels \"SW-A   SW-B   SW-C   SW-D\". Scratched enamel paint, oil smudges, front-on flat lighting for 3D game texture.",
+        "seed": 199421,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "props/panel_e31_placard.png", "size": [512, 256], "mode": "psx" }]
+      "outputs": [
+        {
+          "path": "props/panel_e31_placard.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "psx"
+        }
+      ]
     },
     {
-      "id": "prop_pass_stub_vis09",
+      "id": "prop_fax_microfiche_vistula",
+      "category": "fax_transmission",
       "channel": "raster",
       "typographic": true,
       "diegetic": true,
-      "exact_text": ["PASS VIS-09 // 22:04 EXIT SIDE"],
+      "exact_text": [
+        "VISTULA HOLDINGS LTD",
+        "LIC-884 DUAL-USE EXPORT",
+        "AUTHORIZED: E. ROSTOVA",
+        "TRANSFER: 1,200,000 DM"
+      ],
       "request": {
-        "prompt": "Flat scan of a torn cardboard turnstile ticket stub on a dark desk, perforated edge, faded machine-stamped dot matrix ink reading \"PASS VIS-09 // 22:04 EXIT SIDE\", creased and thumb-worn, no other text.",
-        "aspect_ratio": "2x1",
-        "magic_prompt": "off"
+        "prompt": "High-contrast black and white 1994 thermal fax printout of a partially shredded export license document. Typewriter monospace text clearly reading \"VISTULA HOLDINGS LTD\", \"LIC-884 DUAL-USE EXPORT\", \"AUTHORIZED: E. ROSTOVA\", and \"TRANSFER: 1,200,000 DM\". Horizontal thermal scan streaks, punch-card holes, stark monochrome.",
+        "seed": 199422,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "props/pass_stub_vis09.png", "size": [512, 256], "mode": "psx" }]
+      "outputs": [
+        {
+          "path": "faxes/fax_vistula_1200000_dm.png",
+          "size": [
+            512,
+            512
+          ],
+          "mode": "fax_1bit"
+        }
+      ]
     },
     {
-      "id": "fax_vistula_fiche",
+      "id": "prop_sticky_note_0107",
+      "category": "3d_prop_decal",
       "channel": "raster",
       "typographic": true,
       "diegetic": true,
-      "exact_text": ["VISTULA HOLDINGS LTD"],
+      "exact_text": [
+        "DUMBWAITER PIN = DAY WARSAW TARIFF EXPIRED (DDMM)"
+      ],
       "request": {
-        "prompt": "High contrast black and white photocopy of shredded microfiche strips laid edge to edge on a scanner bed, slightly misaligned, a surviving typed letterhead reading \"VISTULA HOLDINGS LTD\" above blurred illegible rows of certificate numbers, heavy toner grain.",
-        "aspect_ratio": "1x1",
-        "magic_prompt": "off"
+        "prompt": "Top-down flat texture of a crumpled faded yellow 1990s sticky note. Blue ballpoint handwriting clearly reading \"DUMBWAITER PIN = DAY WARSAW TARIFF EXPIRED (DDMM)\". Realistic paper crease shadows, isolated centered composition.",
+        "seed": 199423,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "faxes/FAX_VISTULA_FICHE.png", "size": [256, 256], "mode": "fax_1bit" }]
+      "outputs": [
+        {
+          "path": "props/sticky_note_tariff.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "psx"
+        }
+      ]
     },
     {
-      "id": "texture_embassy_wall",
+      "id": "prop_turnstile_ticket_vis09",
+      "category": "3d_prop_decal",
+      "channel": "raster",
+      "typographic": true,
+      "diegetic": true,
+      "exact_text": [
+        "PASS VIS-09 // 14 NOV 94 // 22:04 EXIT SIDE"
+      ],
+      "request": {
+        "prompt": "Flat top-down macro photograph of a jammed 1994 dot-matrix paper security turnstile slip. Purple ink dot-matrix stamp clearly reading \"PASS VIS-09 // 14 NOV 94 // 22:04 EXIT SIDE\". Torn perforated edges, manila card stock.",
+        "seed": 199424,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
+      },
+      "outputs": [
+        {
+          "path": "props/turnstile_receipt_vis09.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "psx"
+        }
+      ]
+    },
+    {
+      "id": "tex_embassy_wainscoting",
+      "category": "3d_tile_texture",
       "channel": "raster",
       "typographic": false,
       "exact_text": [],
       "request": {
-        "prompt": "Seamless tileable flat texture of faded olive-green embossed embassy wallpaper with a small repeating damask pattern, slight water staining, evenly lit, straight-on, no perspective, no objects, no text.",
-        "aspect_ratio": "1x1",
-        "magic_prompt": "off"
+        "prompt": "Seamless tileable orthographic game texture of a 1990s East Berlin consulate interior wall, dark walnut wood paneling wainscot on bottom half and faded olive-beige striped wallpaper on top half, flat even diffuse lighting, no perspective distortion.",
+        "seed": 199431,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "textures/embassy_wall.png", "size": [256, 256], "mode": "seamless_psx" }]
+      "outputs": [
+        {
+          "path": "textures/embassy_wall_wainscot.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "psx"
+        }
+      ]
     },
     {
-      "id": "texture_embassy_carpet",
+      "id": "tex_embassy_carpet",
+      "category": "3d_tile_texture",
       "channel": "raster",
       "typographic": false,
       "exact_text": [],
       "request": {
-        "prompt": "Seamless tileable flat texture of worn wine-red institutional carpet with a faint geometric border motif, flattened pile, evenly lit, straight-on top view, no perspective, no objects, no text.",
-        "aspect_ratio": "1x1",
-        "magic_prompt": "off"
+        "prompt": "Seamless tileable top-down orthographic game texture of worn 1990s commercial burgundy and muted gold geometric weave embassy corridor carpet, subtle foot traffic wear, flat diffuse lighting.",
+        "seed": 199432,
+        "size": "1024x1024",
+        "magic_prompt": "off",
+        "negative_prompt": "modern smartphone, flat minimalist corporate vector, neon cyberpunk purple, futuristic hologram, blurry text, misspelled words, watermark, 3d render plastic sheen"
       },
-      "outputs": [{ "path": "textures/embassy_carpet.png", "size": [256, 256], "mode": "seamless_psx" }]
+      "outputs": [
+        {
+          "path": "textures/embassy_corridor_carpet.png",
+          "size": [
+            256,
+            256
+          ],
+          "mode": "seamless_psx"
+        }
+      ]
     },
     {
-      "id": "ui_bureau_seal",
+      "id": "ui_bureau_crest_svg",
+      "category": "crt_ui_vector",
       "channel": "svg",
       "typographic": true,
-      "exact_text": ["BUREAU-OS"],
+      "exact_text": [
+        "BUREAU OF UNRESOLVED SIGNALS - EST 1974"
+      ],
       "request": {
-        "prompt": "Single-colour flat vector emblem for a fictional 1990s intelligence archive: a circular seal with a key crossed over a telephone handset inside a ring of small stars, ring lettering reading \"BUREAU-OS\", thick uniform strokes, no gradients, black on transparent.",
-        "magic_prompt": "off"
+        "prompt": "Minimalist 1990s intelligence agency monochrome vector emblem crest. Circular badge containing a stylized radar dish, key, and punched tape strip, crisp geometric linework, circular border text reading \"BUREAU OF UNRESOLVED SIGNALS - EST 1974\", single color amber on dark background.",
+        "seed": 199441,
+        "quality": "high"
       },
-      "outputs": [{ "path": "ui/bureau_seal.svg", "mode": "copy" }]
+      "outputs": [
+        {
+          "path": "ui/bureau_seal.svg",
+          "mode": "copy"
+        }
+      ]
     }
   ]
 }

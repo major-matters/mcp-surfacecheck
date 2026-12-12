@@ -5,137 +5,155 @@
     "date_str": "1994-11-14",
     "sweep_timer_sec": 2400,
     "max_fax_charges": 3,
-    "briefing": "Warsaw, 14 November 1994. Commercial Counsellor Arthur Haldane was found dead inside the locked third-floor vault of the Consulate during a floor-wide power fault. The local militia arrive in forty minutes. Sweep the floor, cross the paper against the room, and file the indictment before they seal it."
+    "dossier_ref": "CASE-1994-01",
+    "location": "East Berlin Trade Annex - 3rd Floor",
+    "briefing": "East Berlin, 14 November 1994. Chief Trade Attaché Viktor Haldane is dead inside his bolted vault office on the third floor of the Trade Annex, and the floor is dark. You have forty minutes before the building is sealed. ECHO sweeps the rooms; DESK works the archive. File the indictment together."
   },
   "victim": {
-    "full_name": "Arthur Haldane",
-    "role": "Commercial Counsellor",
-    "found_room_id": "ROOM_305"
+    "id": "npc_haldane",
+    "full_name": "Viktor Haldane",
+    "role": "Chief Trade Attaché",
+    "found_room_id": "room_305",
+    "true_tod": "22:18",
+    "staged_tod": "22:45",
+    "cause_of_death": "Sodium cyanide poisoning via pneumatic tea canister"
   },
   "rooms": [
     {
-      "room_id": "VESTIBULE",
-      "display_name": "Vestibule"
+      "room_id": "vestibule_e31",
+      "display_name": "Service Elevator Vestibule"
     },
     {
-      "room_id": "CORRIDOR",
-      "display_name": "Corridor"
+      "room_id": "corridor_main",
+      "display_name": "Main Corridor"
     },
     {
-      "room_id": "ROOM_301",
-      "display_name": "301 Security"
+      "room_id": "room_301",
+      "display_name": "Security Booth"
     },
     {
-      "room_id": "ROOM_302",
-      "display_name": "302 Trade Attache (E. Rostova)"
+      "room_id": "room_302",
+      "display_name": "Deputy Attaché Office (Elena Rostova)"
     },
     {
-      "room_id": "ROOM_303",
-      "display_name": "303 Comms"
+      "room_id": "room_303",
+      "display_name": "Communications & Telex Workshop"
     },
     {
-      "room_id": "ROOM_304",
-      "display_name": "304 Copy Room"
+      "room_id": "room_304",
+      "display_name": "Copy & Pneumatic Dispatch Room"
     },
     {
-      "room_id": "ROOM_305",
-      "display_name": "305 Haldane Vault"
+      "room_id": "room_305",
+      "display_name": "Chief Attaché Vault Office (Viktor Haldane)"
+    },
+    {
+      "room_id": "reception_lobby",
+      "display_name": "Outer Reception Turnstile"
     }
   ],
   "suspects": [
     {
       "id": "elena_rostova",
       "full_name": "Elena Rostova",
-      "role": "Trade Attache, Room 302",
-      "paper_alibi": "Night typist pool transcript shows her dictating live to the London Trade Desk from 22:05 to 22:30; the switchboard confirms extension 302 held an open London trunk line the whole time.",
+      "role": "Deputy Trade Attaché",
+      "badge_id": "102",
+      "office_room_id": "room_302",
+      "paper_alibi": "On continuous phone conference with London Trade Desk (22:00-23:00) from Ext. 302.",
       "traits": {
         "clearance": {
-          "value": "dumbwaiter_cyanide",
-          "note": "Author of Warsaw Tariff Circular #19, whose reference suffix is the current service-lift keypad code. Sends Haldane's evening tea tray up from the Copy Room."
+          "value": "cyanide_tea_via_room_304_dumbwaiter",
+          "note": "Tier 2 admin. Holds the pneumatic dispatch PIN and sends Haldane's evening tea canister up from Room 304."
         },
         "physical_trace": {
-          "value": "tippex_residue",
-          "note": "Tipp-Ex correction fluid on her desk; the same fluid fluoresces on the hub of the vault wall clock."
+          "value": "tipp_ex_correction_fluid",
+          "note": "Tipp-Ex correction fluid on her blouse cuff, the dumbwaiter tray and the vault clock's minute hand."
         },
         "financial_hook": {
-          "value": "vistula_export_fraud",
-          "note": "Countersigned every Vistula Holdings export certificate Haldane was about to report."
+          "value": "conceal_1.2m_dm_vistula_export_embezzlement",
+          "note": "Sold dual-use export licences to Vistula Holdings for a 1,200,000 DM kickback that Haldane was about to report."
         },
         "time_anchor": {
-          "value": "22:10-22:18",
-          "note": "Unaccounted for. Her 'live call' was a Dictaphone wired to the handset, playing to the London automated Weather / Speaking Clock line."
+          "value": "22:10_22:18",
+          "note": "Free from 22:00 to 23:00; her conference call was a Dictaphone loop playing to a recorded line."
         }
       }
     },
     {
       "id": "marcus_vance",
       "full_name": "Marcus Vance",
-      "role": "Head of Security, Room 301",
-      "paper_alibi": "None on paper. The badge reader log places his card at the vault door at 22:41.",
+      "role": "Communications Officer",
+      "badge_id": "104",
+      "office_room_id": "room_303",
+      "paper_alibi": "Badge #104 swiped Basement Relay at 22:10 and Lobby Exit at 22:55.",
       "traits": {
         "clearance": {
-          "value": "vault_door_master_key",
-          "note": "Holds the only master key to the 305 door. Not on the service-lift code list."
+          "value": "tier_2_tech",
+          "note": "Technical clearance. Not on the pneumatic dispatch PIN list."
         },
         "physical_trace": {
-          "value": "sedative_injection_mark",
-          "note": "Fresh puncture behind the left ear; no correction fluid on hands or cuffs."
+          "value": "solder_flux_resin",
+          "note": "Solder flux on his fingers; chloroform on the handkerchief used on him."
         },
         "financial_hook": {
-          "value": "gambling_debt",
-          "note": "Owes a Praga card room three months' salary. Haldane had refused him an advance."
+          "value": "clean_credit_union",
+          "note": "Clean credit union record."
         },
         "time_anchor": {
-          "value": "sedated_booth_2152_2334",
-          "note": "Unconscious inside Acoustic Booth B in 303 from 21:52 until responders broke the seal."
+          "value": "sedated_in_acoustic_booth_2155",
+          "note": "Sedated and padlocked inside the acoustic booth from 21:55. His badge was taken and replayed."
         }
       }
     },
     {
       "id": "tomas_lindqvist",
       "full_name": "Dr. Tomas Lindqvist",
-      "role": "Consulate Physician",
-      "paper_alibi": "Gate ledger shows him signed out at 21:50 and back in at 22:40 - five minutes before the stopped clock in the vault.",
+      "role": "Visiting Trade Auditor",
+      "badge_id": "VIS-09",
+      "office_room_id": "reception_lobby",
+      "paper_alibi": "Waiting in outer reception lobby for taxi after 22:04.",
       "traits": {
         "clearance": {
-          "value": "dispensary_keys",
-          "note": "Keys to the dispensary, which stocks no cyanide compounds. Not on the service-lift code list."
+          "value": "visitor_escort_only",
+          "note": "Escorted visitor. Not on the pneumatic dispatch PIN list."
         },
         "physical_trace": {
-          "value": "latex_glove_powder",
-          "note": "Glove powder on cuffs from the evening clinic."
+          "value": "menthol_lozenges",
+          "note": "Menthol lozenge wrappers."
         },
         "financial_hook": {
-          "value": "pacemaker_liability",
-          "note": "Fitted Haldane's pacemaker; a failure inquiry would end his posting."
+          "value": "disputed_tariff_penalty",
+          "note": "Disputing a tariff penalty Haldane imposed."
         },
         "time_anchor": {
-          "value": "off_premises_2150_2240",
-          "note": "Across the river at a house call during the true window."
+          "value": "locked_outer_turnstile_2205",
+          "note": "Sealed in the outer lobby when the night glass engaged at 22:05."
         }
       }
     },
     {
       "id": "klara_novak",
       "full_name": "Klara Novak",
-      "role": "Night Guard, Third Floor Checkpoint",
-      "paper_alibi": "Watchman's clock tape shows a checkpoint punch every fifteen minutes from 21:30 to 23:00.",
+      "role": "Night Security Chief",
+      "badge_id": "101",
+      "office_room_id": "room_301",
+      "paper_alibi": "Completed corridor guard wand checkpoints every 15 mins (22:00, 22:15, 22:30).",
       "traits": {
         "clearance": {
-          "value": "patrol_keys_only",
-          "note": "Corridor and office keys. Not on the service-lift code list."
+          "value": "tier_1_security",
+          "note": "Security keys. Not on the pneumatic dispatch PIN list."
         },
         "physical_trace": {
-          "value": "machine_oil",
-          "note": "Light machine oil on her gloves from servicing the motor she hid in the checkpoint station."
+          "value": "gun_oil_solvent",
+          "note": "Gun oil solvent on her hands."
         },
         "financial_hook": {
-          "value": "second_job",
-          "note": "Works an undeclared night shift at a bakery two streets away."
+          "value": "sports_betting_small",
+          "note": "Small sports bets."
         },
         "time_anchor": {
-          "value": "off_post_unverified",
-          "note": "Off the floor entirely; a motorised timer punched her rounds for her."
+          "value": "watching_live_football_match_booth_301",
+          "note": "In Booth 301 watching live football from 22:00 to 22:40 while a timer faked her rounds."
         }
       }
     }
@@ -143,47 +161,46 @@
   "electrical_panels": [
     {
       "panel_id": "E-31",
-      "room_id": "CORRIDOR",
+      "room_id": "vestibule_e31",
       "max_amps": 30,
       "penalty_sec": 300,
       "switches": [
         {
           "id": "SW-A",
-          "label_desk_only": "CORRIDOR LIGHTING / 301 DOOR STRIKE",
+          "label_desk_only": "Atrium & Corridor Mag-Locks",
           "amps": 15,
           "powers_targets": [
-            "LIGHTS_CORRIDOR",
-            "DOOR_301_MAG"
+            "DOOR_CORRIDOR_MAG",
+            "DOOR_301_MAG",
+            "DOOR_303_MAG",
+            "DOOR_304_MAG",
+            "DOOR_RECEPTION_MAG"
           ],
           "shorted": false
         },
         {
           "id": "SW-B",
-          "label_desk_only": "305 VAULT OUTLETS - SHORT TO GROUND, TAGGED OUT",
+          "label_desk_only": "Haldane Vault Main Door",
           "amps": 20,
-          "powers_targets": [
-            "OUTLETS_305"
-          ],
+          "powers_targets": [],
           "shorted": true
         },
         {
           "id": "SW-C",
-          "label_desk_only": "303 COMMS RACK / PHONES",
+          "label_desk_only": "Comms Room & Internal Switchboard",
           "amps": 10,
           "powers_targets": [
-            "COMMS_RACK_303",
-            "PHONES_FLOOR_3",
-            "DOOR_303_MAG"
+            "internal_phones",
+            "DOOR_302_MAG"
           ],
           "shorted": false
         },
         {
           "id": "SW-D",
-          "label_desk_only": "CHANDELIER / 305 ANTEROOM STRIKE",
+          "label_desk_only": "Atrium Decorative Chandeliers",
           "amps": 15,
           "powers_targets": [
-            "CHANDELIER_VESTIBULE",
-            "DOOR_305_MAG"
+            "atrium_lights"
           ],
           "shorted": false
         }
@@ -192,435 +209,446 @@
   ],
   "locks": [
     {
+      "lock_id": "DOOR_CORRIDOR_MAG",
+      "type": "MAG_BREAKER",
+      "expected_pin": null,
+      "powered_by_switch": "SW-A",
+      "room_id": "corridor_main"
+    },
+    {
       "lock_id": "DOOR_301_MAG",
       "type": "MAG_BREAKER",
       "expected_pin": null,
       "powered_by_switch": "SW-A",
-      "room_id": "ROOM_301"
+      "room_id": "room_301"
     },
     {
       "lock_id": "DOOR_302_MAG",
       "type": "DESK_OVERRIDE",
       "expected_pin": null,
-      "powered_by_switch": null,
-      "room_id": "ROOM_302"
+      "powered_by_switch": "SW-C",
+      "room_id": "room_302"
     },
     {
       "lock_id": "DOOR_303_MAG",
       "type": "MAG_BREAKER",
       "expected_pin": null,
-      "powered_by_switch": "SW-C",
-      "room_id": "ROOM_303"
+      "powered_by_switch": "SW-A",
+      "room_id": "room_303"
+    },
+    {
+      "lock_id": "DOOR_304_MAG",
+      "type": "MAG_BREAKER",
+      "expected_pin": null,
+      "powered_by_switch": "SW-A",
+      "room_id": "room_304"
+    },
+    {
+      "lock_id": "DOOR_RECEPTION_MAG",
+      "type": "MAG_BREAKER",
+      "expected_pin": null,
+      "powered_by_switch": "SW-A",
+      "room_id": "reception_lobby"
     },
     {
       "lock_id": "DUMBWAITER_304_PIN",
       "type": "PIN",
       "expected_pin": "0107",
       "powered_by_switch": null,
-      "room_id": "ROOM_304",
-      "pin_source_doc_id": "DOC_TARIFF_CIRCULAR_19"
-    },
-    {
-      "lock_id": "DOOR_305_MAG",
-      "type": "MAG_BREAKER",
-      "expected_pin": null,
-      "powered_by_switch": "SW-D",
-      "room_id": "ROOM_305"
+      "room_id": "room_304",
+      "pin_source_doc_id": "CIRC-19"
     }
   ],
   "echo_props": [
     {
-      "prop_id": "NOTICE_BOARD_VESTIBULE",
-      "room_id": "VESTIBULE",
-      "display_name": "Staff Notice Board",
-      "surface_description": "Duty rota, a canteen menu, and a typed reminder that keypad codes change with each trade circular.",
+      "prop_id": "panel_e31",
+      "room_id": "vestibule_e31",
+      "display_name": "Junction Box E-31",
+      "surface_description": "Four unlabeled toggles under a riveted warning placard: PANEL E-31. MAX LOAD 30A - OVERLOAD TRIPS SILENT ALARM.",
       "uv_hidden_text": null,
       "rf_signal_freq": null,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": null
     },
     {
-      "prop_id": "KLARA_TIMER_301",
-      "room_id": "ROOM_301",
-      "display_name": "Checkpoint Station Housing",
-      "surface_description": "The watchman's key station by the security desk. Its cover screws are bright and recently turned. Something inside ticks, then whirs, with nobody near it.",
+      "prop_id": "checkpoint_2_sensor",
+      "room_id": "corridor_main",
+      "display_name": "Hallway Wall Checkpoint #2",
+      "surface_description": "Standard magnetic guard checkpoint plate outside Room 305.",
       "uv_hidden_text": null,
       "rf_signal_freq": 27.145,
+      "rf_hidden_text": "15-minute motorized kitchen timer taped to spare guard magnet behind wall plate.",
       "faxable_asset_id": null,
-      "milestone_tag": "PATROL_TAPE_FAKED"
+      "milestone_tag": "GUARD_ROUNDS_SPOOFED"
     },
     {
-      "prop_id": "KLARA_LOCKER_301",
-      "room_id": "ROOM_301",
-      "display_name": "Guard Locker (K. Novak)",
-      "surface_description": "Work gloves slick with light machine oil, a bakery apron folded under a uniform cap.",
-      "uv_hidden_text": "Nothing fluoresces. No correction fluid on the gloves or cuffs.",
+      "prop_id": "klara_notebook",
+      "room_id": "room_301",
+      "display_name": "Guard Desk Notebook",
+      "surface_description": "Minute-by-minute live football commentary notes matching 22:00-22:40 broadcast.",
+      "uv_hidden_text": null,
       "rf_signal_freq": null,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": null
     },
     {
-      "prop_id": "PASS_STUB_301",
-      "room_id": "ROOM_301",
-      "display_name": "Side Gate Pass Stub",
-      "surface_description": "A torn turnstile stub tucked in the cap band of a guard's uniform cap. Machine-stamped: PASS VIS-09 // 22:04 EXIT SIDE. There is no matching re-entry stamp.",
+      "prop_id": "dictaphone_rig",
+      "room_id": "room_302",
+      "display_name": "Dual-Reel Dictaphone Rig",
+      "surface_description": "Alligator-clipped into Ext. 302 telephone handset playing a 60-minute loop of Elena's voice to +44-171-555-0192.",
       "uv_hidden_text": null,
-      "rf_signal_freq": null,
+      "rf_signal_freq": 0.3,
+      "rf_hidden_text": "Active audio line tap signal",
       "faxable_asset_id": null,
-      "milestone_tag": null
-    },
-    {
-      "prop_id": "DICTAPHONE_302",
-      "room_id": "ROOM_302",
-      "display_name": "Dictaphone Taped to Handset",
-      "surface_description": "A desk Dictaphone lashed to the telephone handset with packing tape, speaker to mouthpiece. The spool has run out. The line is still open: a recorded voice reads the time, at the third stroke.",
-      "uv_hidden_text": null,
-      "rf_signal_freq": null,
-      "faxable_asset_id": "FAX_DICTAPHONE_RIG",
       "milestone_tag": "ALIBI_BROKEN"
     },
     {
-      "prop_id": "SHREDDED_FICHE_302",
-      "room_id": "ROOM_302",
-      "display_name": "Shredded Microfiche",
-      "surface_description": "Strips of microfiche in the shredder bin. Held edge to edge, a letterhead survives: VISTULA HOLDINGS LTD, and a column of export certificate numbers.",
-      "uv_hidden_text": "Countersignature initials on every strip: E.R.",
+      "prop_id": "elena_blouse",
+      "room_id": "room_302",
+      "display_name": "Silk Blouse on Desk Chair",
+      "surface_description": "Clean cream cuff.",
+      "uv_hidden_text": "Bright fluorescent Tipp-Ex correction fluid smear on right cuff.",
       "rf_signal_freq": null,
-      "faxable_asset_id": "FAX_VISTULA_FICHE",
-      "milestone_tag": "MOTIVE_FOUND"
-    },
-    {
-      "prop_id": "TIPPEX_BOTTLE_302",
-      "room_id": "ROOM_302",
-      "display_name": "Bottle of Tipp-Ex",
-      "surface_description": "Correction fluid, cap off, brush dried stiff. A white thumbprint on the desk blotter beside it.",
-      "uv_hidden_text": "The fluid glows blue-white. So does a smear on the Dictaphone's record key.",
-      "rf_signal_freq": null,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": null
     },
     {
-      "prop_id": "MARCUS_BOOTH_303",
-      "room_id": "ROOM_303",
-      "display_name": "Acoustic Booth B",
-      "surface_description": "Marcus Vance, slumped against the padded wall, breathing slow. A puncture mark behind his left ear. The booth seals from outside; his badge clip is empty.",
+      "prop_id": "hollow_dictionary",
+      "room_id": "room_302",
+      "display_name": "German-English Trade Dictionary",
+      "surface_description": "Heavy hardcover volume on shelf. The pages are hollowed out around a Sodium Cyanide Reagent Bottle #CN-09 (10ml missing).",
+      "uv_hidden_text": "Trace white crystalline powder on spine.",
+      "rf_signal_freq": null,
+      "rf_hidden_text": null,
+      "faxable_asset_id": null,
+      "milestone_tag": null
+    },
+    {
+      "prop_id": "shredded_microfiche",
+      "room_id": "room_302",
+      "display_name": "Wastebasket Microfiche Strip",
+      "surface_description": "Half-cut film strip marked VISTULA / LIC-884. Under the scanner the frames read: VISTULA HOLDINGS LTD. LIC-884 DUAL-USE EXPORT. AUTHORIZED: E. ROSTOVA. TRANSFER: 1,200,000 DM.",
       "uv_hidden_text": null,
       "rf_signal_freq": null,
+      "rf_hidden_text": null,
+      "faxable_asset_id": "FAX_VISTULA_1200000_DM",
+      "milestone_tag": "MOTIVE_FOUND"
+    },
+    {
+      "prop_id": "acoustic_booth",
+      "room_id": "room_303",
+      "display_name": "Soundproof Acoustic Test Booth",
+      "surface_description": "Padlocked from outside. Marcus Vance unconscious inside (pulse steady, sedated). Missing Badge #104.",
+      "uv_hidden_text": "Chloroform residue on handkerchief.",
+      "rf_signal_freq": null,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": "VANCE_FOUND"
     },
     {
-      "prop_id": "DUMBWAITER_304",
-      "room_id": "ROOM_304",
-      "display_name": "Service Lift Hatch",
-      "surface_description": "A keypad-locked dumbwaiter set into the wall behind the copier. Inside: a wet ring where a tea tray stood, and a sharp smell of bitter almonds.",
-      "uv_hidden_text": "Car position plate reads 305 PANTRY.",
+      "prop_id": "basement_door_reader",
+      "room_id": "room_303",
+      "display_name": "Basement Stairwell Card Reader",
+      "surface_description": "Green LED blinking steadily; floor dust inside basement undisturbed.",
+      "uv_hidden_text": null,
+      "rf_signal_freq": 0.125,
+      "rf_hidden_text": "Ribbon-cable replay box spoofing Badge #104 swipe at 22:10.",
+      "faxable_asset_id": null,
+      "milestone_tag": null
+    },
+    {
+      "prop_id": "sticky_note_pin",
+      "room_id": "room_304",
+      "display_name": "Maintenance Sticky Note",
+      "surface_description": "Blue ballpoint on a yellow note: DUMBWAITER PIN = DAY WARSAW TARIFF EXPIRED (DDMM)",
+      "uv_hidden_text": null,
       "rf_signal_freq": null,
-      "faxable_asset_id": "FAX_DUMBWAITER_TRAY",
+      "rf_hidden_text": null,
+      "faxable_asset_id": null,
+      "milestone_tag": null
+    },
+    {
+      "prop_id": "dumbwaiter_hatch",
+      "room_id": "room_304",
+      "display_name": "Pneumatic Document Dumbwaiter",
+      "surface_description": "Crouch-sized dispatch shaft leading directly into Room 305 Vault.",
+      "uv_hidden_text": "Tipp-Ex smudge + cyanide dust on tea canister carrier tray.",
+      "rf_signal_freq": null,
+      "rf_hidden_text": null,
+      "faxable_asset_id": null,
       "milestone_tag": "VECTOR_FOUND"
     },
     {
-      "prop_id": "CHEM_SHELF_304",
-      "room_id": "ROOM_304",
-      "display_name": "Reprographics Chemical Shelf",
-      "surface_description": "Fixer, developer, and a jar of microfiche toning salts with a poison label. The wax seal is broken and a teaspoon's worth is gone.",
+      "prop_id": "haldane_body",
+      "room_id": "room_305",
+      "display_name": "Viktor Haldane",
+      "surface_description": "Slumped at desk. Bitter almond odor from porcelain teacup. Main vault bolt locked from inside.",
       "uv_hidden_text": null,
       "rf_signal_freq": null,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": null
     },
     {
-      "prop_id": "VANCE_BADGE_304",
-      "room_id": "ROOM_304",
-      "display_name": "Security Badge Behind Copier",
-      "surface_description": "A security badge wedged behind the copier, lanyard cut clean through.",
-      "uv_hidden_text": "A white fingertip smudge on the photo laminate.",
-      "rf_signal_freq": null,
+      "prop_id": "pacemaker_pager",
+      "room_id": "room_305",
+      "display_name": "Medical Telemetry Belt Pager",
+      "surface_description": "LCD readout frozen: 'CARDIAC ARREST EVENT LOGGED 22:18 CET'.",
+      "uv_hidden_text": null,
+      "rf_signal_freq": 433.0,
+      "rf_hidden_text": "433MHz medical telemetry beacon",
       "faxable_asset_id": null,
-      "milestone_tag": null
+      "milestone_tag": "TRUE_TOD_FOUND"
     },
     {
-      "prop_id": "CLOCK_305",
-      "room_id": "ROOM_305",
-      "display_name": "Wall Clock",
-      "surface_description": "Mains wall clock above the desk, stopped at 22:45. Its plug lies on the skirting board, pulled out by hand.",
-      "uv_hidden_text": "Tipp-Ex on the hub and along the minute hand: the hands were lifted and reset after the fluid was applied.",
+      "prop_id": "shattered_wall_clock",
+      "room_id": "room_305",
+      "display_name": "Shattered Wall Clock",
+      "surface_description": "Hands stopped at 22:45 on carpet. Power cord unplugged from recessed wall socket.",
+      "uv_hidden_text": "Clear Tipp-Ex fingerprint directly on minute hand.",
       "rf_signal_freq": null,
-      "faxable_asset_id": "FAX_CLOCK_HANDS",
+      "rf_hidden_text": null,
+      "faxable_asset_id": null,
       "milestone_tag": "CLOCK_STAGED"
     },
     {
-      "prop_id": "TEACUP_305",
-      "room_id": "ROOM_305",
-      "display_name": "Overturned Teacup",
-      "surface_description": "A consulate teacup on its side by the pantry hatch, tea soaked into the carpet. Bitter almonds again.",
+      "prop_id": "turnstile_receipt",
+      "room_id": "reception_lobby",
+      "display_name": "Jammed Turnstile Exit Ticket",
+      "surface_description": "Dot-matrix slip jammed in the turnstile: PASS VIS-09 // 14 NOV 94 // 22:04 EXIT SIDE. Glass night-locks engaged between lobby and corridor.",
       "uv_hidden_text": null,
       "rf_signal_freq": null,
-      "faxable_asset_id": null,
-      "milestone_tag": null
-    },
-    {
-      "prop_id": "PAGER_305",
-      "room_id": "ROOM_305",
-      "display_name": "Pacemaker Pager",
-      "surface_description": "A cardiac telemetry pager clipped to Haldane's belt, still chirping its carrier. The display holds a single frozen line: ALARM 22:18.",
-      "uv_hidden_text": null,
-      "rf_signal_freq": 152.24,
+      "rf_hidden_text": null,
       "faxable_asset_id": null,
       "milestone_tag": null
     }
   ],
   "desk_records": [
     {
-      "doc_id": "DOC_TARIFF_CIRCULAR_19",
+      "doc_id": "CIRC-19",
       "app_target": "QUERY",
-      "title": "Warsaw Tariff Circular #19",
+      "title": "Consulate Trade Circular #19",
       "keywords": [
         "warsaw",
         "tariff",
-        "circular",
-        "19",
-        "trade",
-        "rostova"
+        "expired",
+        "july",
+        "0107"
       ],
       "timestamp_sort": null,
-      "body_markdown": "**WARSAW TARIFF CIRCULAR #19**\n\nRef: TC-19/0107. Issued by Trade Section (E. Rostova).\n\nRevised duty bands for machine parts and photographic chemicals, effective immediately. Supersedes Circular #18.",
+      "body_markdown": "Effective 01 July (01/07), the interim Warsaw Pact bilateral trade tariff schedule is formally expired.",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_HOUSE_ORDER_7",
+      "doc_id": "DIR-INTL",
       "app_target": "QUERY",
-      "title": "House Standing Order 7 - Service Lift",
+      "title": "International Telecom Directory 1994",
       "keywords": [
-        "standing order",
-        "service lift",
-        "dumbwaiter",
-        "keypad",
-        "code"
+        "+44-171-555-0192",
+        "london",
+        "302",
+        "phone",
+        "switchboard"
       ],
       "timestamp_sort": null,
-      "body_markdown": "**HOUSE STANDING ORDER 7**\n\nThe Copy Room service lift keypad takes the four-digit suffix of the current trade circular reference.\n\nThe code is issued to Trade Section staff only. Security, medical and guard staff are not code holders and must request the tray through Trade.",
+      "body_markdown": "+44-171-555-0192: British Telecom Automated Speaking Clock & Marine Weather Recording (24hr continuous loop, non-terminating line).",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_BLUEPRINT_SERVICE_LIFT",
-      "app_target": "CAD",
-      "title": "Third Floor - Service Lift Shaft",
+      "doc_id": "AUDIT-884",
+      "app_target": "QUERY",
+      "title": "Haldane Outgoing Courier Manifest",
       "keywords": [
-        "blueprint",
-        "service lift",
+        "vistula",
+        "haldane",
+        "audit",
+        "elena",
+        "rostova",
+        "courier",
+        "dm"
+      ],
+      "timestamp_sort": null,
+      "body_markdown": "URGENT 08:00 DIPLOMATIC POUCH: Evidence linking Deputy Attaché E. Rostova to unauthorized dual-use export licenses sold to Vistula Holdings (1,200,000 DM kickback account).",
+      "is_forged": false
+    },
+    {
+      "doc_id": "SEC-NIGHT",
+      "app_target": "QUERY",
+      "title": "Night Mode Turnstile Protocol",
+      "keywords": [
+        "turnstile",
+        "reception",
+        "lindqvist",
+        "vis-09",
+        "22:05"
+      ],
+      "timestamp_sort": null,
+      "body_markdown": "At 22:05 sharp, outer reception ballistic glass seals mechanically from both sides. Re-entry from outer lobby is physically impossible without morning override.",
+      "is_forged": false
+    },
+    {
+      "doc_id": "DISP-ACL",
+      "app_target": "QUERY",
+      "title": "Pneumatic Dispatch Access List",
+      "keywords": [
+        "pneumatic",
+        "dispatch",
         "dumbwaiter",
+        "pin",
+        "access",
+        "tier"
+      ],
+      "timestamp_sort": null,
+      "body_markdown": "Room 304 pneumatic dispatch keypad: PIN issued to Tier 2 Admin grade only. Technical, security and visitor grades are not PIN holders and must request dispatch through an admin officer.",
+      "is_forged": false
+    },
+    {
+      "doc_id": "FLOOR-3-CAD",
+      "app_target": "CAD",
+      "title": "Third Floor Plan & Dispatch Shaft",
+      "keywords": [
+        "floorplan",
+        "blueprint",
         "shaft",
         "304",
-        "305"
+        "305",
+        "vault"
       ],
       "timestamp_sort": null,
-      "body_markdown": "Sheet 3-07. A single service lift shaft runs behind the Copy Room (304) and opens into the pantry hatch of the Counsellor's vault (305). No other penetration of the vault wall.",
+      "body_markdown": "Sheet 3-A. Rooms 301-305 open off the main corridor; the service elevator vestibule holds Junction Box E-31. A single pneumatic dispatch shaft runs from Room 304 into the Room 305 vault. The vault has no other opening besides its main door.",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_PANEL_E31_WORK_ORDER",
+      "doc_id": "E-31-CAD",
       "app_target": "CAD",
-      "title": "Work Order - Panel E-31",
+      "title": "Junction Box E-31 Circuit Schedule",
       "keywords": [
         "panel",
         "e-31",
         "breaker",
-        "work order",
-        "short",
-        "vault"
+        "amps",
+        "circuit"
       ],
-      "timestamp_sort": "1994-11-14T17:40",
-      "body_markdown": "Panel E-31 main rated 30 A. The vault outlet circuit is shorted to ground and tagged out pending an electrician. Do not energise. The 305 anteroom door strike was moved to the chandelier circuit as a temporary measure.",
+      "timestamp_sort": null,
+      "body_markdown": "Main breaker rated 30 A. Circuit loads and destinations are listed per switch on the live panel readout. The vault door circuit is tagged out: short to ground.",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_VAULT_DOOR_AUDIT",
+      "doc_id": "SW-LOG-1114-A",
       "app_target": "TIMELINE",
-      "title": "Vault 305 Bolt Sensor Audit",
+      "title": "Switchboard: Ext. 302 Trunk Call",
       "keywords": [
-        "vault",
-        "305",
-        "door",
-        "bolt",
-        "audit"
-      ],
-      "timestamp_sort": "1994-11-14T21:30",
-      "body_markdown": "Bolt thrown from inside at 21:30. No bolt cycle recorded until responders forced the strike at 23:10. The door was not opened by key in between.",
-      "is_forged": false
-    },
-    {
-      "doc_id": "DOC_GATE_LOG",
-      "app_target": "TIMELINE",
-      "title": "Gate Ledger - Evening",
-      "keywords": [
-        "gate",
-        "ledger",
-        "lindqvist",
-        "signed out"
-      ],
-      "timestamp_sort": "1994-11-14T21:50",
-      "body_markdown": "21:50 Dr. T. Lindqvist OUT (house call, Praga). 22:40 Dr. T. Lindqvist IN. Both entries countersigned by the gate sergeant.",
-      "is_forged": false
-    },
-    {
-      "doc_id": "DOC_BOOTH_SEAL_LOG",
-      "app_target": "TIMELINE",
-      "title": "Acoustic Booth B Seal Recorder",
-      "keywords": [
-        "acoustic",
-        "booth",
-        "seal",
-        "comms",
-        "303"
-      ],
-      "timestamp_sort": "1994-11-14T21:52",
-      "body_markdown": "Booth B pressure seal engaged from the outside at 21:52. Not released until 23:34. One occupant throughout.",
-      "is_forged": false
-    },
-    {
-      "doc_id": "DOC_SWITCHBOARD_LOG",
-      "app_target": "TIMELINE",
-      "title": "Switchboard Trunk Log",
-      "keywords": [
-        "switchboard",
-        "trunk",
-        "extension 302",
+        "timeline",
+        "log",
+        "302",
         "london",
-        "call"
+        "switchboard"
+      ],
+      "timestamp_sort": "1994-11-14T22:00",
+      "body_markdown": "22:00 EXT.302 -> +44-171-555-0192 (CONN 60m)",
+      "is_forged": true
+    },
+    {
+      "doc_id": "SW-LOG-1114-B",
+      "app_target": "TIMELINE",
+      "title": "Keycard: Lobby Turnstile",
+      "keywords": [
+        "timeline",
+        "log",
+        "badge",
+        "vis-09",
+        "turnstile"
       ],
       "timestamp_sort": "1994-11-14T22:04",
-      "body_markdown": "22:04 Ext. 302 seized London trunk. Dialled +44-171-555-0192. Line held open until 22:31. No operator assistance requested.",
+      "body_markdown": "22:04 BADGE VIS-09 -> LOBBY TURNSTILE EXIT",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_LONDON_DIRECTORY",
-      "app_target": "QUERY",
-      "title": "London Exchange Directory - Recorded Services",
-      "keywords": [
-        "london",
-        "directory",
-        "speaking clock",
-        "weather",
-        "0192"
-      ],
-      "timestamp_sort": null,
-      "body_markdown": "+44-171-555-0192 - Automated Weather / Speaking Clock line. Recorded announcement only; no subscriber.",
-      "is_forged": false
-    },
-    {
-      "doc_id": "DOC_DICTATION_TRANSCRIPT",
+      "doc_id": "SW-LOG-1114-C",
       "app_target": "TIMELINE",
-      "title": "Typist Pool Transcript - Trade Desk Dictation",
+      "title": "System: Night Seal",
       "keywords": [
-        "transcript",
-        "dictation",
-        "rostova",
-        "trade desk",
-        "typist"
+        "timeline",
+        "log",
+        "night seal",
+        "22:05"
       ],
       "timestamp_sort": "1994-11-14T22:05",
-      "body_markdown": "Live dictation taken from E. Rostova to the London Trade Desk, 22:05 to 22:30, without interruption. (No typist initials. Not entered in the pool day book.)",
-      "is_forged": true
-    },
-    {
-      "doc_id": "DOC_PAGER_TELEMETRY",
-      "app_target": "TIMELINE",
-      "title": "Cardiac Pager Telemetry - A. Haldane",
-      "keywords": [
-        "pacemaker",
-        "pager",
-        "telemetry",
-        "haldane",
-        "cardiac"
-      ],
-      "timestamp_sort": "1994-11-14T22:18",
-      "body_markdown": "22:10 rhythm normal. 22:16 arrhythmia alarm. 22:18 no capture - flatline. Relay acknowledged by the clinic base station.",
+      "body_markdown": "22:05 SYSTEM -> NIGHT SEAL ENGAGED",
       "is_forged": false
     },
     {
-      "doc_id": "DOC_BADGE_LOG_305",
+      "doc_id": "SW-LOG-1114-D",
       "app_target": "TIMELINE",
-      "title": "Badge Reader Extract - Vault Door",
+      "title": "Keycard: Basement Relay",
       "keywords": [
+        "timeline",
+        "log",
         "badge",
-        "reader",
-        "vance",
-        "vault",
-        "305"
+        "104",
+        "22:10",
+        "basement"
       ],
-      "timestamp_sort": "1994-11-14T22:41",
-      "body_markdown": "22:41 Card VANCE M. presented at 305 reader. (Extract retyped; the reader's own roll shows no bolt cycle to match.)",
+      "timestamp_sort": "1994-11-14T22:10",
+      "body_markdown": "22:10 BADGE #104 (M.VANCE) -> BASEMENT RELAY ENTRY",
       "is_forged": true
     },
     {
-      "doc_id": "DOC_PATROL_TAPE",
+      "doc_id": "SW-LOG-1114-E",
       "app_target": "TIMELINE",
-      "title": "Watchman's Clock Tape - Floor 3",
+      "title": "Guard Wand: Checkpoint #2",
       "keywords": [
-        "patrol",
-        "watchman",
-        "tape",
-        "novak",
+        "timeline",
+        "log",
+        "guard",
+        "wand",
         "checkpoint"
       ],
-      "timestamp_sort": "1994-11-14T21:30",
-      "body_markdown": "Checkpoint punches at 21:30, 21:45, 22:00, 22:15, 22:30, 22:45, 23:00. Every punch lands on the exact second.",
+      "timestamp_sort": "1994-11-14T22:15",
+      "body_markdown": "22:00/22:15/22:30 GUARD WAND -> CHECKPOINT #2",
       "is_forged": true
     },
     {
-      "doc_id": "DOC_DUTY_CABLE_114",
+      "doc_id": "SW-LOG-1114-F",
       "app_target": "TIMELINE",
-      "title": "Duty Officer Cable 114/94",
+      "title": "Keycard: Front Service Exit",
       "keywords": [
-        "cable",
-        "duty officer",
-        "time of death",
-        "haldane",
-        "clock"
+        "timeline",
+        "log",
+        "badge",
+        "104",
+        "22:55",
+        "exit"
       ],
-      "timestamp_sort": "1994-11-14T23:20",
-      "body_markdown": "Counsellor Haldane found deceased in 305. Time of death fixed at 22:45 by the stopped wall clock. Dr. Lindqvist and Guard Novak were on the premises at that hour. Drafted by Duty Officer E. Rostova.",
+      "timestamp_sort": "1994-11-14T22:55",
+      "body_markdown": "22:55 BADGE #104 -> FRONT SERVICE EXIT",
       "is_forged": true
     },
     {
-      "doc_id": "DOC_DISPENSARY_INVENTORY",
-      "app_target": "QUERY",
-      "title": "Dispensary Controlled Stock Inventory",
+      "doc_id": "SW-LOG-1114-G",
+      "app_target": "TIMELINE",
+      "title": "Room 305 Telemetry Alarm",
       "keywords": [
-        "dispensary",
-        "inventory",
-        "poison",
-        "cyanide",
-        "lindqvist"
+        "timeline",
+        "log",
+        "305",
+        "telemetry",
+        "alarm"
       ],
-      "timestamp_sort": null,
-      "body_markdown": "Quarterly count, witnessed. No cyanide compounds are stocked. The only cyanide salts in the building are reprographics toning salts held in the Copy Room.",
-      "is_forged": false
-    },
-    {
-      "doc_id": "DOC_HALDANE_AUDIT_MEMO",
-      "app_target": "QUERY",
-      "title": "Haldane Memo - Vistula Holdings Certificates",
-      "keywords": [
-        "haldane",
-        "memo",
-        "vistula",
-        "export",
-        "certificates",
-        "audit"
-      ],
-      "timestamp_sort": "1994-11-14T16:05",
-      "body_markdown": "Haldane to London: irregular export certificates issued to Vistula Holdings. Findings, naming the countersigning officer, to be filed tomorrow morning.",
+      "timestamp_sort": "1994-11-14T23:05",
+      "body_markdown": "23:05 ROOM 305 -> DEAD-MAN TELEMETRY ALARM",
       "is_forged": false
     }
   ],
   "clue_matrix": {
     "truth": {
-      "TIME": "22:10-22:18",
-      "ACCESS_VECTOR": "dumbwaiter_cyanide",
-      "PHYSICAL_TRACE": "tippex_residue",
-      "MOTIVE": "vistula_export_fraud"
+      "TIME": "22:10_22:18",
+      "ACCESS_VECTOR": "cyanide_tea_via_room_304_dumbwaiter",
+      "PHYSICAL_TRACE": "tipp_ex_correction_fluid",
+      "MOTIVE": "conceal_1.2m_dm_vistula_export_embezzlement"
     },
     "primary_axes": [
       "TIME",
@@ -628,16 +656,17 @@
       "PHYSICAL_TRACE"
     ],
     "critical_props": [
-      "DICTAPHONE_302",
-      "SHREDDED_FICHE_302",
-      "DUMBWAITER_304",
-      "CLOCK_305"
+      "dictaphone_rig",
+      "shredded_microfiche",
+      "dumbwaiter_hatch",
+      "pacemaker_pager",
+      "shattered_wall_clock"
     ],
     "clues": [
       {
-        "clue_id": "C01_PAGER_TELEMETRY",
-        "source_type": "RECORD",
-        "source_id": "DOC_PAGER_TELEMETRY",
+        "clue_id": "C01_PAGER",
+        "source_type": "PROP",
+        "source_id": "pacemaker_pager",
         "asserts": [
           {
             "kind": "ESTABLISH",
@@ -646,20 +675,9 @@
         ]
       },
       {
-        "clue_id": "C02_PAGER_PROP",
+        "clue_id": "C02_CLOCK",
         "source_type": "PROP",
-        "source_id": "PAGER_305",
-        "asserts": [
-          {
-            "kind": "ESTABLISH",
-            "axis": "TIME"
-          }
-        ]
-      },
-      {
-        "clue_id": "C03_CLOCK_STAGED",
-        "source_type": "PROP",
-        "source_id": "CLOCK_305",
+        "source_id": "shattered_wall_clock",
         "asserts": [
           {
             "kind": "ESTABLISH",
@@ -668,68 +686,35 @@
         ]
       },
       {
-        "clue_id": "C04_DUTY_CABLE",
-        "source_type": "RECORD",
-        "source_id": "DOC_DUTY_CABLE_114",
+        "clue_id": "C03_DUMBWAITER",
+        "source_type": "PROP",
+        "source_id": "dumbwaiter_hatch",
         "asserts": [
           {
-            "kind": "IMPLICATE",
-            "axis": "TIME",
-            "suspect_id": "tomas_lindqvist"
+            "kind": "ESTABLISH",
+            "axis": "ACCESS_VECTOR"
           },
           {
-            "kind": "IMPLICATE",
-            "axis": "TIME",
-            "suspect_id": "klara_novak"
+            "kind": "ESTABLISH",
+            "axis": "PHYSICAL_TRACE"
           }
-        ],
-        "refuted_by_props": [
-          "CLOCK_305"
         ]
       },
       {
-        "clue_id": "C05_DICTATION_ALIBI",
+        "clue_id": "C04_BODY",
+        "source_type": "PROP",
+        "source_id": "haldane_body",
+        "asserts": [
+          {
+            "kind": "ESTABLISH",
+            "axis": "ACCESS_VECTOR"
+          }
+        ]
+      },
+      {
+        "clue_id": "C05_AUDIT",
         "source_type": "RECORD",
-        "source_id": "DOC_DICTATION_TRANSCRIPT",
-        "asserts": [
-          {
-            "kind": "EXCLUDE",
-            "axis": "TIME",
-            "suspect_id": "elena_rostova"
-          }
-        ],
-        "refuted_by_props": [
-          "DICTAPHONE_302"
-        ]
-      },
-      {
-        "clue_id": "C06_DICTAPHONE_RIG",
-        "source_type": "PROP",
-        "source_id": "DICTAPHONE_302",
-        "asserts": [
-          {
-            "kind": "IMPLICATE",
-            "axis": "TIME",
-            "suspect_id": "elena_rostova"
-          }
-        ]
-      },
-      {
-        "clue_id": "C07_TIPPEX_BOTTLE",
-        "source_type": "PROP",
-        "source_id": "TIPPEX_BOTTLE_302",
-        "asserts": [
-          {
-            "kind": "IMPLICATE",
-            "axis": "PHYSICAL_TRACE",
-            "suspect_id": "elena_rostova"
-          }
-        ]
-      },
-      {
-        "clue_id": "C08_FICHE",
-        "source_type": "PROP",
-        "source_id": "SHREDDED_FICHE_302",
+        "source_id": "AUDIT-884",
         "asserts": [
           {
             "kind": "ESTABLISH",
@@ -743,42 +728,64 @@
         ]
       },
       {
-        "clue_id": "C09_AUDIT_MEMO",
-        "source_type": "RECORD",
-        "source_id": "DOC_HALDANE_AUDIT_MEMO",
+        "clue_id": "C06_FICHE",
+        "source_type": "PROP",
+        "source_id": "shredded_microfiche",
         "asserts": [
           {
             "kind": "ESTABLISH",
             "axis": "MOTIVE"
+          },
+          {
+            "kind": "IMPLICATE",
+            "axis": "MOTIVE",
+            "suspect_id": "elena_rostova"
           }
         ]
       },
       {
-        "clue_id": "C10_DUMBWAITER",
+        "clue_id": "C07_EXT302_CALL",
+        "source_type": "RECORD",
+        "source_id": "SW-LOG-1114-A",
+        "asserts": [
+          {
+            "kind": "EXCLUDE",
+            "axis": "TIME",
+            "suspect_id": "elena_rostova"
+          }
+        ],
+        "refuted_by_props": [
+          "dictaphone_rig"
+        ]
+      },
+      {
+        "clue_id": "C08_DICTAPHONE",
         "source_type": "PROP",
-        "source_id": "DUMBWAITER_304",
+        "source_id": "dictaphone_rig",
         "asserts": [
           {
-            "kind": "ESTABLISH",
-            "axis": "ACCESS_VECTOR"
+            "kind": "IMPLICATE",
+            "axis": "TIME",
+            "suspect_id": "elena_rostova"
           }
         ]
       },
       {
-        "clue_id": "C11_BLUEPRINT",
-        "source_type": "RECORD",
-        "source_id": "DOC_BLUEPRINT_SERVICE_LIFT",
+        "clue_id": "C09_BLOUSE",
+        "source_type": "PROP",
+        "source_id": "elena_blouse",
         "asserts": [
           {
-            "kind": "ESTABLISH",
-            "axis": "ACCESS_VECTOR"
+            "kind": "IMPLICATE",
+            "axis": "PHYSICAL_TRACE",
+            "suspect_id": "elena_rostova"
           }
         ]
       },
       {
-        "clue_id": "C12_CIRCULAR_PIN",
-        "source_type": "RECORD",
-        "source_id": "DOC_TARIFF_CIRCULAR_19",
+        "clue_id": "C10_DICTIONARY",
+        "source_type": "PROP",
+        "source_id": "hollow_dictionary",
         "asserts": [
           {
             "kind": "IMPLICATE",
@@ -788,10 +795,15 @@
         ]
       },
       {
-        "clue_id": "C13_CODE_HOLDERS",
+        "clue_id": "C11_DISPATCH_ACL",
         "source_type": "RECORD",
-        "source_id": "DOC_HOUSE_ORDER_7",
+        "source_id": "DISP-ACL",
         "asserts": [
+          {
+            "kind": "IMPLICATE",
+            "axis": "ACCESS_VECTOR",
+            "suspect_id": "elena_rostova"
+          },
           {
             "kind": "EXCLUDE",
             "axis": "ACCESS_VECTOR",
@@ -810,45 +822,9 @@
         ]
       },
       {
-        "clue_id": "C14_VAULT_DOOR_AUDIT",
+        "clue_id": "C12_NIGHT_SEAL",
         "source_type": "RECORD",
-        "source_id": "DOC_VAULT_DOOR_AUDIT",
-        "asserts": [
-          {
-            "kind": "EXCLUDE",
-            "axis": "ACCESS_VECTOR",
-            "suspect_id": "marcus_vance"
-          }
-        ]
-      },
-      {
-        "clue_id": "C15_DISPENSARY",
-        "source_type": "RECORD",
-        "source_id": "DOC_DISPENSARY_INVENTORY",
-        "asserts": [
-          {
-            "kind": "EXCLUDE",
-            "axis": "ACCESS_VECTOR",
-            "suspect_id": "tomas_lindqvist"
-          }
-        ]
-      },
-      {
-        "clue_id": "C16_CHEM_SHELF",
-        "source_type": "PROP",
-        "source_id": "CHEM_SHELF_304",
-        "asserts": [
-          {
-            "kind": "EXCLUDE",
-            "axis": "ACCESS_VECTOR",
-            "suspect_id": "tomas_lindqvist"
-          }
-        ]
-      },
-      {
-        "clue_id": "C17_GATE_LOG",
-        "source_type": "RECORD",
-        "source_id": "DOC_GATE_LOG",
+        "source_id": "SEC-NIGHT",
         "asserts": [
           {
             "kind": "EXCLUDE",
@@ -858,9 +834,33 @@
         ]
       },
       {
-        "clue_id": "C18_BADGE_FRAME",
+        "clue_id": "C13_TURNSTILE_LOG",
         "source_type": "RECORD",
-        "source_id": "DOC_BADGE_LOG_305",
+        "source_id": "SW-LOG-1114-B",
+        "asserts": [
+          {
+            "kind": "EXCLUDE",
+            "axis": "TIME",
+            "suspect_id": "tomas_lindqvist"
+          }
+        ]
+      },
+      {
+        "clue_id": "C14_TURNSTILE_SLIP",
+        "source_type": "PROP",
+        "source_id": "turnstile_receipt",
+        "asserts": [
+          {
+            "kind": "EXCLUDE",
+            "axis": "TIME",
+            "suspect_id": "tomas_lindqvist"
+          }
+        ]
+      },
+      {
+        "clue_id": "C15_BADGE_104_SPOOF",
+        "source_type": "RECORD",
+        "source_id": "SW-LOG-1114-D",
         "asserts": [
           {
             "kind": "IMPLICATE",
@@ -869,26 +869,30 @@
           }
         ],
         "refuted_by_props": [
-          "VANCE_BADGE_304",
-          "MARCUS_BOOTH_303"
+          "basement_door_reader",
+          "acoustic_booth"
         ]
       },
       {
-        "clue_id": "C19_BOOTH_SEAL",
+        "clue_id": "C16_BADGE_104_EXIT",
         "source_type": "RECORD",
-        "source_id": "DOC_BOOTH_SEAL_LOG",
+        "source_id": "SW-LOG-1114-F",
         "asserts": [
           {
-            "kind": "EXCLUDE",
+            "kind": "IMPLICATE",
             "axis": "TIME",
             "suspect_id": "marcus_vance"
           }
+        ],
+        "refuted_by_props": [
+          "basement_door_reader",
+          "acoustic_booth"
         ]
       },
       {
-        "clue_id": "C20_VANCE_SEDATED",
+        "clue_id": "C17_BOOTH",
         "source_type": "PROP",
-        "source_id": "MARCUS_BOOTH_303",
+        "source_id": "acoustic_booth",
         "asserts": [
           {
             "kind": "EXCLUDE",
@@ -903,9 +907,9 @@
         ]
       },
       {
-        "clue_id": "C21_PATROL_TAPE",
+        "clue_id": "C18_GUARD_WAND",
         "source_type": "RECORD",
-        "source_id": "DOC_PATROL_TAPE",
+        "source_id": "SW-LOG-1114-E",
         "asserts": [
           {
             "kind": "EXCLUDE",
@@ -914,25 +918,13 @@
           }
         ],
         "refuted_by_props": [
-          "KLARA_TIMER_301"
+          "checkpoint_2_sensor"
         ]
       },
       {
-        "clue_id": "C22_KLARA_LOCKER",
+        "clue_id": "C19_NOTEBOOK",
         "source_type": "PROP",
-        "source_id": "KLARA_LOCKER_301",
-        "asserts": [
-          {
-            "kind": "EXCLUDE",
-            "axis": "PHYSICAL_TRACE",
-            "suspect_id": "klara_novak"
-          }
-        ]
-      },
-      {
-        "clue_id": "C23_PASS_STUB",
-        "source_type": "PROP",
-        "source_id": "PASS_STUB_301",
+        "source_id": "klara_notebook",
         "asserts": [
           {
             "kind": "EXCLUDE",
@@ -945,10 +937,10 @@
   },
   "solution_locks": {
     "culprit_id": "elena_rostova",
-    "accomplice_id": "none",
-    "time_window_id": "22:10-22:18",
-    "method_vector_id": "dumbwaiter_cyanide",
-    "motive_id": "vistula_export_fraud",
+    "accomplice_id": "acted_alone_framed_marcus_vance",
+    "time_window_id": "22:10_22:18",
+    "method_vector_id": "cyanide_tea_via_room_304_dumbwaiter",
+    "motive_id": "conceal_1.2m_dm_vistula_export_embezzlement",
     "options": {
       "culprit": [
         {
@@ -970,78 +962,82 @@
       ],
       "accomplice": [
         {
-          "id": "none",
-          "label": "None - acted alone"
+          "id": "acted_alone_no_frame",
+          "label": "Acted alone"
         },
         {
-          "id": "elena_rostova",
-          "label": "Elena Rostova"
+          "id": "acted_alone_framed_marcus_vance",
+          "label": "Acted alone - framed Marcus Vance"
         },
         {
-          "id": "marcus_vance",
-          "label": "Marcus Vance"
+          "id": "acted_alone_framed_klara_novak",
+          "label": "Acted alone - framed Klara Novak"
         },
         {
-          "id": "tomas_lindqvist",
-          "label": "Dr. Tomas Lindqvist"
+          "id": "accomplice_marcus_vance",
+          "label": "With Marcus Vance"
         },
         {
-          "id": "klara_novak",
-          "label": "Klara Novak"
+          "id": "accomplice_klara_novak",
+          "label": "With Klara Novak"
+        },
+        {
+          "id": "accomplice_tomas_lindqvist",
+          "label": "With Dr. Tomas Lindqvist"
         }
       ],
       "time_window": [
         {
-          "id": "21:50-22:00",
-          "label": "21:50 - 22:00"
+          "id": "21:55_22:05",
+          "label": "21:55 - 22:05"
         },
         {
-          "id": "22:10-22:18",
+          "id": "22:10_22:18",
           "label": "22:10 - 22:18"
         },
         {
-          "id": "22:40-22:45",
+          "id": "22:40_22:45",
           "label": "22:40 - 22:45"
         },
         {
-          "id": "23:00-23:10",
-          "label": "23:00 - 23:10"
+          "id": "22:55_23:05",
+          "label": "22:55 - 23:05"
         }
       ],
       "method_vector": [
         {
-          "id": "dumbwaiter_cyanide",
-          "label": "Cyanide sent up the service lift"
+          "id": "cyanide_tea_via_room_304_dumbwaiter",
+          "label": "Cyanide tea sent through the Room 304 dumbwaiter"
         },
         {
-          "id": "vault_door_master_key",
-          "label": "Entry by vault master key"
+          "id": "vault_main_door_cloned_badge",
+          "label": "Vault main door with a cloned badge"
         },
         {
-          "id": "pacemaker_tampering",
-          "label": "Pacemaker sabotage"
+          "id": "chloroform_in_vault",
+          "label": "Chloroform inside the vault"
         },
         {
-          "id": "dispensary_overdose",
-          "label": "Dispensary overdose"
+          "id": "pacemaker_telemetry_sabotage",
+          "label": "Pacemaker telemetry sabotage"
         }
       ],
       "motive": [
         {
-          "id": "vistula_export_fraud",
-          "label": "Vistula Holdings export fraud"
+          "id": "conceal_1.2m_dm_vistula_export_embezzlement",
+          "label": "Conceal the 1.2M DM Vistula export embezzlement"
         },
         {
-          "id": "gambling_debt",
-          "label": "Gambling debt"
+          "id": "disputed_tariff_penalty",
+          "label": "Revenge for a tariff penalty"
         },
         {
-          "id": "pacemaker_liability",
-          "label": "Medical liability"
+          "id": "sports_betting_debts",
+          "label": "Betting debts"
         },
         {
-          "id": "second_job",
-          "label": "Concealing a second job"
+          "id": "comms_blackmail",
+          "label": "Blackmail over intercepted cables"
         }
       ]
     }

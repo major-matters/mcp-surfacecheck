@@ -1,0 +1,11 @@
+name = "dead-drop-bureau-relay"
+main = "cloudflare_room_relay.js"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "BUREAU_ROOMS"
+class_name = "BureauRoomRelay"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BureauRoomRelay"]

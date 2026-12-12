@@ -80,64 +80,74 @@ def test_rejects_stray_field(validator: Draft202012Validator, case_01: dict[str,
     assert errors_for(validator, case_01)
 
 
-# --- Case 1 acceptance facts from the Sprint 1 brief ----------------------------
+# --- Case 1 acceptance facts (docs/GDD_CASE_01_SPEC.md) -------------------------
 
 
 def test_case_01_meta(case_01: dict[str, Any]) -> None:
     meta: dict[str, Any] = case_01["meta"]
     assert (meta["date_str"], meta["sweep_timer_sec"], meta["max_fax_charges"]) == ("1994-11-14", 2400, 3)
+    assert (case_01["victim"]["true_tod"], case_01["victim"]["staged_tod"]) == ("22:18", "22:45")
 
 
 def test_case_01_panel_e31(case_01: dict[str, Any]) -> None:
     panel: dict[str, Any] = case_01["electrical_panels"][0]
     assert (panel["panel_id"], panel["max_amps"], panel["penalty_sec"]) == ("E-31", 30, 300)
-    assert {s["id"]: (s["amps"], s["shorted"]) for s in panel["switches"]} == {
+    switches: dict[str, dict[str, Any]] = {s["id"]: s for s in panel["switches"]}
+    assert {k: (s["amps"], s["shorted"]) for k, s in switches.items()} == {
         "SW-A": (15, False),
         "SW-B": (20, True),
         "SW-C": (10, False),
         "SW-D": (15, False),
     }
+    # GDD Act I: SW-A + SW-C = 25 A is the working combination and powers the 302 override.
+    assert switches["SW-A"]["amps"] + switches["SW-C"]["amps"] <= panel["max_amps"]
+    override: dict[str, Any] = next(l for l in case_01["locks"] if l["type"] == "DESK_OVERRIDE")
+    assert (override["lock_id"], override["powered_by_switch"]) == ("DOOR_302_MAG", "SW-C")
 
 
 def test_case_01_dumbwaiter_pin_comes_from_circular_19(case_01: dict[str, Any]) -> None:
     lock: dict[str, Any] = next(l for l in case_01["locks"] if l["type"] == "PIN")
-    assert lock["expected_pin"] == "0107"
-    record: dict[str, Any] = next(r for r in case_01["desk_records"] if r["doc_id"] == lock["pin_source_doc_id"])
-    assert record["app_target"] == "QUERY"
-    assert "Warsaw Tariff Circular #19" in record["title"]
-    assert "0107" in record["body_markdown"]
+    assert (lock["expected_pin"], lock["pin_source_doc_id"]) == ("0107", "CIRC-19")
+    record: dict[str, Any] = next(r for r in case_01["desk_records"] if r["doc_id"] == "CIRC-19")
+    assert record["app_target"] == "QUERY" and "01/07" in record["body_markdown"]
 
 
 def test_case_01_suspects_and_solution(case_01: dict[str, Any]) -> None:
-    assert {s["full_name"] for s in case_01["suspects"]} == {
-        "Elena Rostova",
-        "Marcus Vance",
-        "Dr. Tomas Lindqvist",
-        "Klara Novak",
+    assert {s["full_name"]: s["badge_id"] for s in case_01["suspects"]} == {
+        "Elena Rostova": "102",
+        "Marcus Vance": "104",
+        "Dr. Tomas Lindqvist": "VIS-09",
+        "Klara Novak": "101",
     }
     solution: dict[str, Any] = case_01["solution_locks"]
     assert {k: v for k, v in solution.items() if k != "options"} == {
         "culprit_id": "elena_rostova",
-        "accomplice_id": "none",
-        "time_window_id": "22:10-22:18",
-        "method_vector_id": "dumbwaiter_cyanide",
-        "motive_id": "vistula_export_fraud",
+        "accomplice_id": "acted_alone_framed_marcus_vance",
+        "time_window_id": "22:10_22:18",
+        "method_vector_id": "cyanide_tea_via_room_304_dumbwaiter",
+        "motive_id": "conceal_1.2m_dm_vistula_export_embezzlement",
     }
 
 
 def test_case_01_story_beats_are_encoded(case_01: dict[str, Any]) -> None:
     props: dict[str, dict[str, Any]] = {p["prop_id"]: p for p in case_01["echo_props"]}
-    records_text: str = " ".join(r["body_markdown"] for r in case_01["desk_records"])
-    assert "22:45" in props["CLOCK_305"]["surface_description"]
-    assert "Tipp-Ex" in props["CLOCK_305"]["uv_hidden_text"]
-    assert "22:18" in records_text  # pacemaker pager telemetry
-    assert props["KLARA_TIMER_301"]["rf_signal_freq"] is not None
-    assert props["MARCUS_BOOTH_303"]["room_id"] == "ROOM_303"
-    assert "+44-171-555-0192" in records_text
-    assert "VISTULA HOLDINGS" in props["SHREDDED_FICHE_302"]["surface_description"]
-    assert props["SHREDDED_FICHE_302"]["faxable_asset_id"] is not None
-    assert {r["display_name"].split()[0] for r in case_01["rooms"]} >= {"301", "302", "303", "304", "305"}
+    records: dict[str, dict[str, Any]] = {r["doc_id"]: r for r in case_01["desk_records"]}
+    assert "22:45" in props["shattered_wall_clock"]["surface_description"]
+    assert "Tipp-Ex" in props["shattered_wall_clock"]["uv_hidden_text"]
+    assert "22:18" in props["pacemaker_pager"]["surface_description"]
+    assert props["checkpoint_2_sensor"]["rf_signal_freq"] and "timer" in props["checkpoint_2_sensor"]["rf_hidden_text"]
+    assert props["basement_door_reader"]["rf_signal_freq"] and props["acoustic_booth"]["room_id"] == "room_303"
+    assert "+44-171-555-0192" in props["dictaphone_rig"]["surface_description"]
+    assert "Speaking Clock" in records["DIR-INTL"]["body_markdown"]
+    assert props["shredded_microfiche"]["faxable_asset_id"] == "FAX_VISTULA_1200000_DM"
+    assert "22:04 EXIT SIDE" in props["turnstile_receipt"]["surface_description"]
+    assert "SPOOFED" not in " ".join(r["body_markdown"] for r in case_01["desk_records"])
+    assert {r["doc_id"] for r in case_01["desk_records"] if r["is_forged"]} == {
+        "SW-LOG-1114-A", "SW-LOG-1114-D", "SW-LOG-1114-E", "SW-LOG-1114-F",
+    }
 
+
+# --- Clue-matrix solver ---------------------------------------------------------
 
 
 def clue(manifest: dict[str, Any], clue_id: str) -> dict[str, Any]:
@@ -146,6 +156,11 @@ def clue(manifest: dict[str, Any], clue_id: str) -> dict[str, Any]:
 
 def drop_clue(manifest: dict[str, Any], clue_id: str) -> None:
     manifest["clue_matrix"]["clues"].remove(clue(manifest, clue_id))
+
+
+def drop_assertions(manifest: dict[str, Any], clue_id: str, suspect_id: str) -> None:
+    target: dict[str, Any] = clue(manifest, clue_id)
+    target["asserts"] = [a for a in target["asserts"] if a.get("suspect_id") != suspect_id]
 
 
 @pytest.mark.parametrize("path", CASE_MANIFESTS, ids=lambda p: p.parent.name)
@@ -159,86 +174,86 @@ def test_handcrafted_case_is_uniquely_solvable(path: Path) -> None:
 
 def test_case_01_resolves_to_declared_culprit(case_01: dict[str, Any]) -> None:
     report: SolverReport = solve(case_01)
-    assert report.valid_solutions == [case_01["solution_locks"]["culprit_id"]]
+    assert report.valid_solutions == ["elena_rostova"]
     assert report.ground_truth_solutions == report.valid_solutions
 
 
-def test_forged_alibi_stands_until_the_dictaphone_is_found(case_01: dict[str, Any]) -> None:
-    culprit: str = case_01["solution_locks"]["culprit_id"]
-    assert culprit not in candidates(case_01, frozenset({"DICTAPHONE_302"}))
-    assert culprit in candidates(case_01)
+def test_spoofed_call_log_is_an_alibi_until_the_dictaphone_is_found(case_01: dict[str, Any]) -> None:
+    assert "elena_rostova" not in candidates(case_01, frozenset({"dictaphone_rig"}))
+    assert "elena_rostova" in candidates(case_01)
 
 
-def test_staged_clock_keeps_suspicion_alive_until_uv_inspection(case_01: dict[str, Any]) -> None:
-    # Without the clock, the forged duty cable contests Lindqvist's gate-ledger alibi.
-    assert "tomas_lindqvist" in candidates(case_01, frozenset({"CLOCK_305"}), ["TIME"])
-    assert "tomas_lindqvist" not in candidates(case_01, frozenset(), ["TIME"])
+def test_badge_replay_frames_vance_until_echo_finds_the_proof(case_01: dict[str, Any]) -> None:
+    missed: frozenset[str] = frozenset({"acoustic_booth", "basement_door_reader"})
+    assert "marcus_vance" in candidates(case_01, missed, ["TIME"])
+    assert "marcus_vance" not in candidates(case_01, frozenset(), ["TIME"])
+
+
+def test_guard_wand_log_collapses_when_the_timer_is_found(case_01: dict[str, Any]) -> None:
+    # With the timer found the wand log is void, so only the notebook clears Novak on TIME.
+    assert "klara_novak" in candidates(case_01, frozenset({"klara_notebook"}), ["TIME"])
+    assert "klara_novak" not in candidates(case_01, frozenset({"checkpoint_2_sensor"}), ["TIME"])
 
 
 def test_detects_second_ground_truth_solution(case_01: dict[str, Any]) -> None:
-    culprit: dict[str, Any] = case_01["suspects"][0]
-    case_01["suspects"][3]["traits"] = culprit["traits"]
+    case_01["suspects"][3]["traits"] = case_01["suspects"][0]["traits"]
     report: SolverReport = solve(case_01)
     assert any("ground truth" in e for e in report.errors)
     assert any("false EXCLUDE" in e for e in report.errors)
 
 
 def test_detects_ambiguous_case(case_01: dict[str, Any]) -> None:
-    drop_clue(case_01, "C13_CODE_HOLDERS")
-    drop_clue(case_01, "C22_KLARA_LOCKER")
-    drop_clue(case_01, "C23_PASS_STUB")
+    drop_assertions(case_01, "C11_DISPATCH_ACL", "klara_novak")
+    drop_clue(case_01, "C19_NOTEBOOK")
     report: SolverReport = solve(case_01)
-    assert len(report.valid_solutions) == 2
+    assert report.valid_solutions == ["elena_rostova", "klara_novak"]
     assert any("valid_solutions" in e for e in report.errors)
 
 
 def test_detects_partial_clue_safety_violation(case_01: dict[str, Any]) -> None:
-    # Klara is now cleared only by her locker, a non-critical prop.
-    drop_clue(case_01, "C23_PASS_STUB")
-    code_holders: dict[str, Any] = clue(case_01, "C13_CODE_HOLDERS")
-    code_holders["asserts"] = [a for a in code_holders["asserts"] if a["suspect_id"] != "klara_novak"]
+    # Without the dispatch access list, Novak is cleared only by her notebook (non-critical).
+    drop_assertions(case_01, "C11_DISPATCH_ACL", "klara_novak")
     report: SolverReport = solve(case_01)
     assert report.valid_solutions == ["elena_rostova"]
-    assert report.unsafe_noncritical_props == ["KLARA_LOCKER_301"]
+    assert report.unsafe_noncritical_props == ["klara_notebook"]
     assert any("partial clue safety" in e for e in report.errors)
 
 
 def test_detects_uncontradicted_forgery(case_01: dict[str, Any]) -> None:
-    del clue(case_01, "C05_DICTATION_ALIBI")["refuted_by_props"]
+    del clue(case_01, "C07_EXT302_CALL")["refuted_by_props"]
     assert any("not contradicted by any prop" in e for e in solve(case_01).errors)
 
 
 def test_detects_forged_record_missing_from_matrix(case_01: dict[str, Any]) -> None:
-    drop_clue(case_01, "C21_PATROL_TAPE")
-    assert any("DOC_PATROL_TAPE" in e for e in solve(case_01).errors)
+    drop_clue(case_01, "C18_GUARD_WAND")
+    assert any("SW-LOG-1114-E" in e for e in solve(case_01).errors)
 
 
 def test_detects_lying_genuine_source(case_01: dict[str, Any]) -> None:
-    clue(case_01, "C17_GATE_LOG")["asserts"][0]["suspect_id"] = "elena_rostova"
+    clue(case_01, "C12_NIGHT_SEAL")["asserts"][0]["suspect_id"] = "elena_rostova"
     assert any("false EXCLUDE" in e for e in solve(case_01).errors)
 
 
 def test_detects_unestablished_axis(case_01: dict[str, Any]) -> None:
-    drop_clue(case_01, "C03_CLOCK_STAGED")
-    assert any("PHYSICAL_TRACE is never established" in e for e in solve(case_01).errors)
+    drop_clue(case_01, "C01_PAGER")
+    assert any("TIME is never established" in e for e in solve(case_01).errors)
 
 
 def test_detects_solution_disagreeing_with_truth(case_01: dict[str, Any]) -> None:
-    case_01["solution_locks"]["time_window_id"] = "22:40-22:45"
+    case_01["solution_locks"]["time_window_id"] = "22:40_22:45"
     assert any("disagrees with clue_matrix.truth.TIME" in e for e in solve(case_01).errors)
 
 
 def test_detects_dangling_references(case_01: dict[str, Any]) -> None:
-    case_01["echo_props"][0]["room_id"] = "ROOM_999"
-    case_01["clue_matrix"]["critical_props"].append("GHOST_PROP")
+    case_01["echo_props"][0]["room_id"] = "room_999"
+    case_01["clue_matrix"]["critical_props"].append("ghost_prop")
     errors: list[str] = solve(case_01).errors
-    assert any("unknown room ROOM_999" in e for e in errors)
-    assert any("GHOST_PROP" in e for e in errors)
+    assert any("unknown room room_999" in e for e in errors)
+    assert any("ghost_prop" in e for e in errors)
 
 
 def test_detects_lock_wired_to_shorted_switch(case_01: dict[str, Any]) -> None:
-    lock: dict[str, Any] = next(l for l in case_01["locks"] if l["lock_id"] == "DOOR_305_MAG")
-    lock["powered_by_switch"] = "SW-B"
+    next(l for l in case_01["locks"] if l["lock_id"] == "DOOR_302_MAG")["powered_by_switch"] = "SW-B"
     assert any("unopenable" in e for e in solve(case_01).errors)
 
 
@@ -246,6 +261,8 @@ def test_detects_underivable_pin(case_01: dict[str, Any]) -> None:
     next(l for l in case_01["locks"] if l["type"] == "PIN")["expected_pin"] = "9999"
     assert any("not derivable" in e for e in solve(case_01).errors)
 
+
+# --- Procedural daily seeds -----------------------------------------------------
 
 SEED_COUNT: int = 1000
 SEEDS: list[str] = [(date(1994, 1, 1) + timedelta(days=i)).isoformat() for i in range(SEED_COUNT)]

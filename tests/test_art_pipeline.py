@@ -85,9 +85,9 @@ def test_shipped_manifest_passes_guardrails(manifest: Json) -> None:
     [
         (lambda m: asset(m, "prop_panel_e31_placard")["request"].update(magic_prompt="auto"), "magic_prompt"),
         (lambda m: asset(m, "prop_panel_e31_placard")["request"].update(text_prompt="x"), "text_prompt"),
-        (lambda m: asset(m, "fax_vistula_fiche").update(exact_text=["VISTULA HOLDINGS GMBH"]), "not quoted"),
+        (lambda m: asset(m, "prop_fax_microfiche_vistula").update(exact_text=["VISTULA HOLDINGS GMBH"]), "not quoted"),
         (lambda m: m["channels"]["raster"].update(endpoint="/v1/ideogram-v3/generate"), "/v2/"),
-        (lambda m: asset(m, "ui_bureau_seal")["outputs"][0].update(path="../../escape.svg"), "escapes"),
+        (lambda m: asset(m, "ui_bureau_crest_svg")["outputs"][0].update(path="../../escape.svg"), "escapes"),
     ],
 )
 def test_guardrail_violations_are_caught(manifest: Json, mutate: Any, expected: str) -> None:
@@ -96,7 +96,7 @@ def test_guardrail_violations_are_caught(manifest: Json, mutate: Any, expected: 
 
 
 def test_clue_text_must_exist_in_case_manifest(manifest: Json) -> None:
-    stub: Json = asset(manifest, "prop_pass_stub_vis09")
+    stub: Json = asset(manifest, "prop_turnstile_ticket_vis09")
     stub["exact_text"] = ["PASS VIS-10"]
     stub["request"]["prompt"] = 'A stub reading "PASS VIS-10".'
     case_text: str = (ROOT / "cases" / manifest["case_id"] / "manifest.json").read_text(encoding="utf-8")
@@ -117,13 +117,13 @@ def test_dry_run_only_sends_dry_run_requests_and_writes_nothing(manifest: Json, 
 
 def test_sync_generation_downloads_and_post_processes(manifest: Json, tmp_path: Path) -> None:
     fake = FakeIdeogram({"data": [{"url": "https://cdn.example/a.png"}]})
-    target: Json = asset(manifest, "fax_vistula_fiche")
+    target: Json = asset(manifest, "prop_fax_microfiche_vistula")
     pipeline: Pipeline = make(manifest, fake, tmp_path)
     assert pipeline.run([target]) is True
     assert fake.posts() == ["https://api.ideogram.ai/v2/image/generate/ideogram-4-5"]
     assert fake.calls[0][2] == target["request"]
-    with Image.open(tmp_path / "out" / "faxes" / "FAX_VISTULA_FICHE.png") as image:
-        assert (image.mode, image.size) == ("1", (256, 256))
+    with Image.open(tmp_path / "out" / "faxes" / "fax_vistula_1200000_dm.png") as image:
+        assert (image.mode, image.size) == ("1", (512, 512))
     # A second run reuses the raw cache: no further network calls at all.
     before: int = len(fake.calls)
     assert make(manifest, fake, tmp_path).run([target]) is True
@@ -135,7 +135,7 @@ def test_async_generation_is_polled_not_reposted(manifest: Json, tmp_path: Path)
         {"generation_id": "gen_123", "status": "pending"},
         poll_responses=[{"status": "pending"}, {"status": "completed", "result_url": "https://cdn.example/seal.svg"}],
     )
-    assert make(manifest, fake, tmp_path).run([asset(manifest, "ui_bureau_seal")]) is True
+    assert make(manifest, fake, tmp_path).run([asset(manifest, "ui_bureau_crest_svg")]) is True
     assert fake.posts() == ["https://api.ideogram.ai/v2/svg/generate/ideogram-vector-1"]
     polls: list[str] = [url for method, url, _, _ in fake.calls if "/v2/generations/" in url]
     assert polls == ["https://api.ideogram.ai/v2/generations/gen_123"] * 2
@@ -144,7 +144,7 @@ def test_async_generation_is_polled_not_reposted(manifest: Json, tmp_path: Path)
 
 def test_timeout_is_never_retried_and_blocks_reruns(manifest: Json, tmp_path: Path) -> None:
     fake = FakeIdeogram(TimeoutError("read timed out"))
-    target: Json = asset(manifest, "texture_embassy_wall")
+    target: Json = asset(manifest, "tex_embassy_wainscoting")
     assert make(manifest, fake, tmp_path).run([target]) is False
     assert len(fake.posts()) == 1
     # A fresh process must refuse to POST again until a human clears the ledger entry.
@@ -156,7 +156,7 @@ def test_timeout_is_never_retried_and_blocks_reruns(manifest: Json, tmp_path: Pa
 
 def test_server_error_is_treated_as_unknown_outcome(manifest: Json, tmp_path: Path) -> None:
     fake = FakeIdeogram({"error": "boom"}, post_status=502)
-    target: Json = asset(manifest, "texture_embassy_carpet")
+    target: Json = asset(manifest, "tex_embassy_carpet")
     assert make(manifest, fake, tmp_path).run([target]) is False
     assert make(manifest, fake, tmp_path).run([target]) is False
     assert len(fake.posts()) == 1

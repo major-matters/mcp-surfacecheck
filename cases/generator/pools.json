@@ -41,6 +41,7 @@
     "trait_miss": "Does not line up with {axis_label}.",
     "prop_surface": "A {noun} in the {room}. Something about it is out of place.",
     "prop_uv": "Under UV: a mark pointing at {axis_label}.",
+    "prop_rf": "A hidden transmitter tied to {axis_label}.",
     "establish_title": "Bureau Finding - {axis}",
     "establish_body": "Verified finding. This fixes {axis_label}.",
     "exclude_title": "Cross-Check - {name}",

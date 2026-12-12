@@ -60,6 +60,8 @@ OPTION_LIST_FOR_SOLUTION_KEY: dict[str, str] = {
     "motive_id": "motive",
 }
 SAFETY_THRESHOLD: float = 0.70
+GATE_SEED_COUNT: int = 1000
+REPO_ROOT: Path = Path(__file__).resolve().parents[1]
 
 Manifest = dict[str, Any]
 
@@ -92,6 +94,11 @@ def _duplicates(values: Iterable[str]) -> list[str]:
             dupes.append(value)
         seen.add(value)
     return dupes
+
+
+def _digits(text: str) -> str:
+    """Drop date/phone separators so a PIN written as 01/07 still counts as derivable."""
+    return "".join(ch for ch in text if ch not in "/.- ")
 
 
 def fits_axis(suspect: Manifest, axis: str, truth: dict[str, str]) -> bool:
@@ -186,7 +193,7 @@ def _check_references(manifest: Manifest, errors: list[str]) -> None:
         lock_id: str = lock["lock_id"]
         if "room_id" in lock and lock["room_id"] not in rooms:
             errors.append(f"lock {lock_id} in unknown room {lock['room_id']}")
-        if lock["type"] == "MAG_BREAKER":
+        if lock["powered_by_switch"] is not None:
             switch_id: str = lock["powered_by_switch"]
             if switch_id not in switches:
                 errors.append(f"lock {lock_id} powered by unknown switch {switch_id}")
@@ -205,7 +212,7 @@ def _check_references(manifest: Manifest, errors: list[str]) -> None:
                 errors.append(f"lock {lock_id} pin_source_doc_id unknown: {source_doc}")
             elif record["is_forged"]:
                 errors.append(f"lock {lock_id} PIN source {source_doc} is a forged record")
-            elif lock["expected_pin"] not in record["body_markdown"]:
+            elif lock["expected_pin"] not in _digits(record["body_markdown"]) and lock["expected_pin"] not in record["keywords"]:
                 errors.append(f"lock {lock_id} PIN is not derivable from {source_doc}")
 
     matrix: Manifest = manifest["clue_matrix"]
@@ -329,10 +336,24 @@ def solve(manifest: Manifest) -> SolverReport:
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
-        print("usage: clue_matrix_solver.py <manifest.json> [...]", file=sys.stderr)
-        return 2
     exit_code: int = 0
+    if not argv:
+        # Verification gate: every campaign case plus 1,000 procedural daily seeds.
+        from datetime import date, timedelta
+
+        sys.path.insert(0, str(REPO_ROOT))
+        from solver.seed_generator import generate_manifest
+
+        argv = [str(p) for p in sorted((REPO_ROOT / "cases").glob("case_*/manifest.json"))]
+        failed: list[str] = []
+        for offset in range(GATE_SEED_COUNT):
+            seed: str = (date(1994, 1, 1) + timedelta(days=offset)).isoformat()
+            if not solve(generate_manifest(seed)).ok:
+                failed.append(seed)
+        print(f"[{'FAIL' if failed else 'OK'}] {GATE_SEED_COUNT - len(failed)}/{GATE_SEED_COUNT} procedural seeds resolve to exactly one culprit")
+        for seed in failed[:10]:
+            print(f"    - seed {seed} failed")
+            exit_code = 1
     for path in argv:
         report: SolverReport = solve(load_manifest(path))
         status: str = "OK" if report.ok else "FAIL"

@@ -126,6 +126,7 @@ def generate_manifest(seed: str) -> Manifest:
         prop_id: str = f"PROP_{len(props) + 1:02d}"
         room: Manifest = rng.choice(rooms)
         noun: str = nouns[len(props) % len(nouns)]
+        rf_freq: float | None = round(rng.uniform(26.0, 470.0), 3) if rng.random() < 0.2 else None
         props.append(
             {
                 "prop_id": prop_id,
@@ -139,7 +140,8 @@ def generate_manifest(seed: str) -> Manifest:
                     if rng.random() < 0.4
                     else None
                 ),
-                "rf_signal_freq": round(rng.uniform(26.0, 470.0), 3) if rng.random() < 0.2 else None,
+                "rf_signal_freq": rf_freq,
+                "rf_hidden_text": text["prop_rf"].format(axis_label=axis_labels[axis]) if rf_freq else None,
                 "faxable_asset_id": f"FAX_{prop_id}" if critical else None,
                 "milestone_tag": f"MILESTONE_{prop_id}" if critical else None,
             }

@@ -37,7 +37,7 @@ MANIFEST_PATH: Path = PIPELINE_DIR / "asset_manifest.json"
 RAW_CACHE: Path = PIPELINE_DIR / "raw_cache"
 OUTPUT_ROOT: Path = ROOT / "assets" / "generated"
 LEDGER_NAME: str = "ledger.json"
-POST_MODES: frozenset[str] = frozenset({"cover", "halftone", "psx", "fax_1bit", "seamless_psx", "copy"})
+POST_MODES: frozenset[str] = frozenset({"raw", "cover", "halftone", "psx", "fax_1bit", "seamless_psx", "copy"})
 BAYER_8: tuple[tuple[int, ...], ...] = (
     (0, 32, 8, 40, 2, 34, 10, 42),
     (48, 16, 56, 24, 50, 18, 58, 26),
@@ -100,7 +100,8 @@ def validate_manifest(manifest: Json, case_text: str | None = None) -> list[str]
             errors.append(f"{asset_id}: request.prompt is required")
             prompt = ""
         if asset["typographic"]:
-            if request.get("magic_prompt") != "off":
+            channel: Json = manifest["channels"].get(asset["channel"], {})
+            if channel.get("supports_magic_prompt", True) and request.get("magic_prompt") != "off":
                 errors.append(f"{asset_id}: typographic assets must set magic_prompt to \"off\"")
             if not asset["exact_text"]:
                 errors.append(f"{asset_id}: typographic assets must list exact_text")
@@ -114,7 +115,7 @@ def validate_manifest(manifest: Json, case_text: str | None = None) -> list[str]
         for output in asset["outputs"]:
             if output["mode"] not in POST_MODES:
                 errors.append(f"{asset_id}: unknown post mode {output['mode']}")
-            if output["mode"] != "copy" and len(output.get("size", [])) != 2:
+            if output["mode"] not in ("copy", "raw") and len(output.get("size", [])) != 2:
                 errors.append(f"{asset_id}: output {output['path']} needs size [w, h]")
             if (asset["channel"] == "svg") != (output["mode"] == "copy"):
                 errors.append(f"{asset_id}: svg assets use mode copy, raster assets do not")
@@ -181,7 +182,7 @@ def write_outputs(asset: Json, raw_path: Path, output_root: Path) -> list[Path]:
     for output in asset["outputs"]:
         target: Path = output_root / output["path"]
         target.parent.mkdir(parents=True, exist_ok=True)
-        if output["mode"] == "copy":
+        if output["mode"] in ("copy", "raw"):
             shutil.copyfile(raw_path, target)
         else:
             from PIL import Image

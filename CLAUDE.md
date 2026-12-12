@@ -1,117 +1,126 @@
-# CLAUDE.md — Dead Drop Bureau Engineering & Art Pipeline Contract
+# CLAUDE.md — Dead Drop Bureau Master Engineering & Art Contract
 
-Two players solve 1994 intelligence mysteries over voice chat without seeing each other's
-screens. `Echo` is a first-person lo-fi 3D field agent; `Desk` runs the 2D CRT workstation
-`BUREAU-OS v4.2`. Godot 4.3+ with typed GDScript; Python 3.11+ for verification and art tooling.
+You are the Lead Build Engineer for **Dead Drop Bureau**, a 1994 2-player asymmetric co-op
+deduction game built in **Godot 4.3+** with cross-play WebSocket support
+(`Steam PC <-> Mobile/Web`). `Echo` is a first-person lo-fi 3D field agent; `Desk` runs the 2D
+CRT workstation `BUREAU-OS v4.2`. They never see each other's screens.
 
-## 1. Golden Architecture Rules
+## 1. Non-Negotiable Architecture Rules
 
-1. **Strict client asymmetry.** `/client_echo/` (3D first-person field agent) and
-   `/client_desk/` (2D CRT `BUREAU-OS v4.2`) MUST NOT share scene node references. They
-   communicate solely via `shared/protocol_events.gd` JSON packets.
-2. **Data-driven mysteries.** Zero hardcoded suspect names, PINs, or breaker wattage in `.gd`
-   files. Read everything from `cases/<case_id>/manifest.json`. `clue_matrix` and the
-   `solution_locks` answers are solver/verdict data and ship to neither client.
-3. **Mandatory deduction verification gate.** Run `python3 solver/clue_matrix_solver.py
-   cases/*/manifest.json` (or `pytest tests/test_cases.py`) after any edit to `cases/` or
-   `solver/`. Every case must guarantee exactly 1 logical culprit.
+1. **Strict client isolation.** `client_echo/` and `client_desk/` MUST NEVER import or reference
+   each other's scenes or nodes. All cross-role state flows through `shared/protocol_events.gd`
+   (`BureauProtocol`) and `shared/relay_client.gd` (`RelayClient`). State is applied when an event
+   comes back from the relay, not when it is sent.
+2. **100% data-driven mysteries.** Never hardcode suspect names, PIN codes, phone numbers, or
+   breaker amperage in `.gd` scripts. Load all mystery content through `CaseLoader`
+   (`shared/case_loader.gd`) from `cases/<case_id>/manifest.json`. `CaseLoader` keeps the raw
+   manifest private and hands out role views: DESK never gets trait tokens or `is_forged`, ECHO
+   never gets records or switch labels, and nobody gets `clue_matrix` or the indictment answers.
+3. **Mandatory verification gate.** Whenever you modify `cases/` or `solver/`, immediately run
+   `python3 solver/clue_matrix_solver.py`. With no arguments it checks every campaign manifest and
+   1,000 procedural seeds. All must resolve to exactly one culprit with zero dead-ends.
+4. **Headless Godot validation.** Whenever you create or edit `.gd`, `.tscn`, or `.gdshader`
+   files, run `make godot-smoke` (or `godot --headless --path . --quit`) if `godot` is on `PATH`.
+5. **Strict static typing.** Every GDScript declaration carries an explicit type;
+   `untyped_declaration` is an error in `project.godot`.
 
-Conventions: all GDScript statically typed (`untyped_declaration` is an error in
-`project.godot`); `BUREAU-OS` hit targets at least 44x44 px; post-processing shaders single-pass;
-malformed WebSocket packets never crash a client (`push_warning()` and ignore unknown types);
-`pytest` runs with warnings as errors.
+Conventions: `BUREAU-OS` hit targets at least 44x44 px; post-processing shaders single-pass;
+malformed or unknown packets never crash a client (`push_warning()` and ignore); `pytest` runs
+with warnings as errors.
 
-## 2. Ideogram Artwork Pipeline (MCP + Direct API v2)
+## 2. Repository Map
 
-Claude Code owns local execution of all game artwork using Ideogram.
+- `project.godot` — Godot 4 project (`CaseLoader` and `RelayClient` autoloads, nearest-neighbour
+  filtering). `[dead_drop_bureau]` holds `default_case` and `relay_url`.
+- `cases/schema/case_manifest.schema.json` — JSON Schema (2020-12) every manifest must satisfy.
+- `cases/case_01/manifest.json` — Case 1, "The Embassy Blackout". Spec: `docs/GDD_CASE_01_SPEC.md`.
+- `cases/generator/pools.json` — flavour pools for procedural daily seeds.
+- `solver/clue_matrix_solver.py` — deduction solver (see its docstring for the model).
+  `solver/seed_generator.py` — Backward Constraint Graph generator (`SEED: YYYY-MM-DD`).
+- `shared/` — `protocol_events.gd`, `case_loader.gd`, `relay_client.gd`, `boot_launcher.tscn`.
+- `client_echo/scripts/echo_toolkit.gd` — flashlight/UV, RF sniffer, fax-scanner, breaker
+  toggles, keypad.
+- `client_desk/scripts/desk_os_controller.gd` — `QUERY.EXE` search, timeline, remote override,
+  fax inbox, sweep timer, `INDICTMENT.EXE` dual confirmation and grading.
+- `shaders/` — `psx_uv_evidence.gdshader`, `crt_phosphor.gdshader`.
+- `art_pipeline/` — `asset_manifest.json` (13 seed-locked prompts) and
+  `generate_ideogram_assets.py`. Raw downloads go to `art_pipeline/raw_cache/` (git-ignored);
+  game-ready art is committed under `assets/generated/`.
+- `relay/` — `local_dev_relay.py` (localhost) and `cloudflare_room_relay.js` + `wrangler.toml`
+  (Cloudflare Worker + Durable Object). Both implement the same protocol.
+- `tests/` — `test_cases.py`, `test_local_dev_relay.py`, `test_art_pipeline.py`,
+  `godot/smoke_test.tscn`. `relay/cloudflare_room_relay.test.js` runs under `node --test`.
+- `scripts/launch_dual_test.sh` — relay plus two Godot windows (ECHO and DESK) in one room.
+- `.claude/commands/` — `/project:build-mvp`, `/project:generate-art`, `/project:new-case`.
 
-### Channel A — interactive iteration via the official Ideogram MCP server
-
-- Register once in a terminal: `claude mcp add --transport http ideogram https://mcp.ideogram.ai/mcp`
-- Authenticate in the browser on the first `/mcp` prompt. Use MCP for interactive iteration on
-  hero art, remixing suspect portraits, removing backgrounds, or generating vector crests.
-
-### Channel B — automated batch pipeline (`art_pipeline/generate_ideogram_assets.py`)
-
-Driven by `art_pipeline/asset_manifest.json` (13 assets for `case_01`).
-
-1. **Quote first:** always run `python3 art_pipeline/generate_ideogram_assets.py --dry-run`
-   before a batch run (`?dry_run=true` validates and quotes credits without billing).
-2. **Execute & post-process:** `python3 art_pipeline/generate_ideogram_assets.py` (needs
-   `IDEOGRAM_API_KEY` and `pip install Pillow`).
-3. **Mandatory Ideogram API v2 guardrails (DO NOT VIOLATE):**
-   - **v2 endpoints only**, model in the URL path:
-     `POST https://api.ideogram.ai/v2/image/generate/ideogram-4-5` for raster
-     props/portraits/capsules and `POST https://api.ideogram.ai/v2/svg/generate/ideogram-vector-1`
-     for BUREAU-OS SVG seals. Never use legacy `/v1/` endpoints or the legacy `text_prompt` field.
-   - **Auth** via the `Api-Key` header read strictly from `os.environ["IDEOGRAM_API_KEY"]`.
-     Never hardcode keys.
-   - **Download immediately:** result URLs expire after 24 hours. Raw files are cached in
-     `art_pipeline/raw_cache/` (git-ignored); processed game-ready textures are committed in
-     `assets/generated/`.
-   - **No blind timeout retries:** there is no idempotency key, so re-POSTing a timed-out
-     request bills twice. Async jobs are polled with `GET /v2/generations/{generation_id}`. The
-     script's ledger blocks any asset whose POST outcome is unknown until a human runs
-     `--force-repost <id>`.
-   - **Keep `magic_prompt: "off"` on typographic props.** Prompts wrap exact diegetic clue text
-     in quotes (`"PANEL E-31"`, `"PASS VIS-09 // 22:04 EXIT SIDE"`, `"VISTULA HOLDINGS LTD"`).
-     `exact_text` in the asset manifest is checked against the prompt and the case manifest.
-
-Other modes: `--validate-only` (offline guardrail checks), `--postprocess-only` (rebuild
-`assets/generated/` from the raw cache), `--only <id>`.
-
-**Unverified against Ideogram's docs** (they were unreachable when this was written): request
-body field names and values (`aspect_ratio` format, `magic_prompt`), the response shape, the
-`dry_run` response, and the poll path. Request bodies live in `asset_manifest.json`, so
-corrections after the first `--dry-run` need no code changes.
-
-## 3. Execution Milestones
-
-- **Milestone 1 — done.** `cases/case_01/manifest.json` + `solver/clue_matrix_solver.py` +
-  `tests/test_cases.py` (1,000 seeds verified via `solver/seed_generator.py`).
-- **Milestone 2 — art pack execution.** Script, manifest and offline tests are done. Still to
-  run: `generate_ideogram_assets.py` to populate `assets/generated/` (Steam capsules, 4 halftone
-  suspect mugshots, Panel E-31 metal placard, pass stub, 1-bit Vistula microfiche fax, seamless
-  Embassy PSX wall/carpet tiles, `bureau_seal.svg`).
-- **Milestone 3.** `project.godot` exists. Write `shared/protocol_events.gd`, wire it to
-  `relay/cloudflare_room_relay.js`, and bind `assets/generated/dossiers/` and `faxes/` into
-  `BUREAU-OS v4.2`.
-- **Milestone 4.** Greybox 3D Embassy floor in TrenchBroom/Godot using
-  `shaders/psx_uv_evidence.gdshader` and `assets/generated/textures/`.
-
-## 4. Layout
-
-```
-project.godot
-client_echo/  client_desk/  shared/        # Godot clients + protocol_events.gd (Milestone 3)
-cases/schema/case_manifest.schema.json     # JSON Schema 2020-12
-cases/case_01/manifest.json                # The Embassy Blackout
-cases/generator/pools.json                 # flavour pools for procedural seeds
-solver/clue_matrix_solver.py  solver/seed_generator.py
-art_pipeline/generate_ideogram_assets.py  art_pipeline/asset_manifest.json  art_pipeline/raw_cache/
-assets/generated/                          # committed game-ready art
-relay/local_dev_relay.py                   # localhost relay; cloudflare_room_relay.js in Milestone 3
-tests/                                     # test_cases.py, test_local_dev_relay.py, test_art_pipeline.py
-```
-
-## 5. Wire Protocol
+## 3. Wire Protocol
 
 Envelope: `{"v":1,"type":"...","room":"TEST01","sender":"ECHO|DESK|RELAY","seq":12,"ts_ms":0,"payload":{}}`.
-Clients send `{type, payload}`; the relay stamps the rest and broadcasts to both peers (sender
-included) so both apply events in `seq` order. Join with `?room=<6 chars A-Z0-9>&role=ECHO|DESK`.
+Clients send `{type, payload}`; the relay stamps the rest and broadcasts to both peers, sender
+included. Join with `?room=<6 chars A-Z0-9>&role=ECHO|DESK`; one seat per role.
 
-Event types: `SESSION_READY`, `TIMER_PENALTY`, `BREAKER_STATE_CHANGED`,
-`REMOTE_OVERRIDE_TRIGGERED`, `FAX_TRANSMITTED`, `INDICTMENT_DRAFT_UPDATED`, `CASE_COMPLETED`,
-plus relay-only `PEER_DISCONNECTED` and `PACKET_REJECTED`. There is no real-time transform
-replication: Desk only ever receives discrete electrical/alarm/fax telemetry.
+| Type | Sender | Payload |
+|---|---|---|
+| `SESSION_READY` | RELAY | `sweep_timer_sec`, `started_at_ms`, `resumed` |
+| `TIMER_PENALTY` | ECHO | `deduct_sec`, `reason` (e.g. `PANEL_E31_OVERLOAD_40A`) |
+| `BREAKER_STATE_CHANGED` | ECHO | `panel_id`, `active_switches[]`, `total_amps`, `tripped` |
+| `REMOTE_OVERRIDE_TRIGGERED` | DESK | `target_lock_id`, `unlocked` |
+| `FAX_TRANSMITTED` | ECHO | `charges_remaining`, `prop_id`, `image_b64_1bit` |
+| `INDICTMENT_DRAFT_UPDATED` | either | `culprit`, `accomplice`, `window`, `vector`, `motive`, `echo_confirmed`, `desk_confirmed` |
+| `CASE_COMPLETED` | DESK | `solved`, `correct_count`, `total`, `selection`, `seconds_remaining` |
+| `PEER_DISCONNECTED` | RELAY | `role` |
+| `PACKET_REJECTED` | RELAY | `reason` (sender only) |
+
+There is no real-time transform replication: Desk only receives discrete telemetry.
+
+## 4. Ideogram Artwork Pipeline Rules (MCP & API v2)
+
+- **Interactive MCP:** `claude mcp add --transport http ideogram https://mcp.ideogram.ai/mcp`
+  (browser sign-in on first use).
+- **Automated batch CLI:**
+  1. Offline check: `python3 art_pipeline/generate_ideogram_assets.py --validate-only`
+  2. Quote first (zero cost): `python3 art_pipeline/generate_ideogram_assets.py --dry-run`
+  3. Generate and quantize: `python3 art_pipeline/generate_ideogram_assets.py`
+- **API v2 guardrails (DO NOT VIOLATE):**
+  - Only call `POST /v2/image/generate/ideogram-4-5` and `POST /v2/svg/generate/ideogram-vector-1`
+    on `https://api.ideogram.ai`. Never use `/v1/` endpoints or the legacy `text_prompt` field.
+  - `Api-Key` comes strictly from `os.environ["IDEOGRAM_API_KEY"]`. Never hardcode keys.
+  - Download raw outputs immediately (URLs expire in 24h).
+  - Never blind-retry a timed-out POST: there is no idempotency key, so it bills twice. The
+    script's ledger blocks any asset whose POST outcome is unknown until a human runs
+    `--force-repost <id>`. Async jobs are polled with `GET /v2/generations/{generation_id}`.
+  - Keep `magic_prompt: "off"` on typographic props so exact clue strings (`"PANEL E-31"`,
+    `"PASS VIS-09 // 14 NOV 94 // 22:04 EXIT SIDE"`, `"VISTULA HOLDINGS LTD"`) stay intact.
+    `exact_text` is checked against the prompt, and for `diegetic` assets against the case manifest.
+- **Unverified against Ideogram's docs** (unreachable when written): request field names
+  (`size`, `seed`, `negative_prompt`, `magic_prompt`, `quality`), response shape, the `dry_run`
+  response and the poll path. Request bodies live in `asset_manifest.json`, so fixes after the
+  first `--dry-run` need no code changes.
+
+## 5. Ordered Build Queue
+
+1. **Verify core logic — done.** `make verify` is the green baseline.
+2. **Generate art pack.** Run `/project:generate-art` once `IDEOGRAM_API_KEY` or the Ideogram MCP
+   is active, to populate `assets/generated/`.
+3. **Build `BUREAU-OS v4.2`** (`client_desk/scenes/bureau_os.tscn`): wire `DeskOSController` to
+   tabbed retro windows (`QUERY.EXE`, `CAD-VIEW` with Panel E-31 and floorplan, `TIMELINE.LOG`,
+   `FAX-INBOX`, `INDICTMENT.EXE`), apply `shaders/crt_phosphor.gdshader` (amber `#FFB000` / green
+   `#33FF66` toggle), add the Sweep Timer HUD and the Declassified Replay screen.
+4. **Build the 3D Embassy scene** (`client_echo/scenes/embassy_case_01.tscn`): greybox the
+   vestibule, corridor, Rooms 301–305 and reception lobby from the manifest's rooms; wire
+   `EchoToolkit` raycast inspection, UV spotlight uniforms (`uv_light_world_pos`,
+   `uv_light_forward`, `uv_active`), the dumbwaiter keypad, and generated PSX textures.
+5. **Connect boot launcher and cross-play loop:** finish `shared/boot_launcher.tscn` with a role
+   picker, 6-character room code input, and loopback mode.
 
 ## 6. Commands
 
 ```bash
-pip install -r requirements-dev.txt
-pytest tests/
-python3 solver/clue_matrix_solver.py cases/*/manifest.json
-python3 -m solver.seed_generator 1994-11-14
-python3 relay/local_dev_relay.py --port 8765
-python3 art_pipeline/generate_ideogram_assets.py --validate-only
+pip install -r requirements.txt
+make verify          # solver gate + pytest
+make relay-test      # node --test for the Cloudflare relay logic
+make godot-smoke     # headless end-to-end check of shared/ + both controllers (GODOT=/path/to/godot)
+make relay-dev       # local relay on :8765
+make dual            # relay + ECHO and DESK windows
+make art-validate    # offline art manifest guardrails
 ```
